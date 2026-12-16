@@ -26,16 +26,18 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Uso no dia a dia
 
+O **Início** tem o dia de hoje e um botão para cada função, com a situação atual embaixo do nome. O botão voltar do celular fecha a janela aberta ou volta ao Início.
+
 | Quando | O que fazer |
 |---|---|
 | Uma vez | Em Ajustes: local de saída, consumo do carro, comissão, custos fixos, manutenções e pedágios |
 | Na loja | Clientes, "Cadastrar cliente", "Estou aqui agora" |
 | Domingo ou na véspera | Rotas, "Sugerir a semana", ou montar o dia e tocar em "Melhor ordem" |
-| De manhã | Hoje, "Iniciar dia com GPS" |
+| De manhã | Início, "Iniciar dia com GPS" |
 | Em cada parada | "Registrar visita" |
 | No fim do dia | "Encerrar dia" e conferir km, pedágio e alimentação |
 | Quando cair comissão | Lucro, "Comissões a receber": marcar o que entrou |
-| Toda semana | Abas Lucro e Economizar; backup em Ajustes |
+| Toda semana | Abas Lucro e Economizar; Início, "Cópia de segurança" |
 
 ## Como a conta é feita
 
@@ -48,7 +50,7 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 ## Indicação de novos clientes
 
 - **Rotas**, "Buscar novos clientes no caminho": farmácias, drogarias, lojas de produtos naturais e mercados perto do trajeto, com o custo do desvio.
-- **Hoje** (com o dia iniciado) e **Clientes**: "Novos clientes perto de mim", pela posição do GPS.
+- **Início**, "Achar novos clientes", ou **Clientes**, "Novos perto de mim": pela posição do GPS.
 - **Rota já feita:** "Novos clientes neste caminho" usa o trajeto que o GPS gravou.
 - Quem já é cliente não aparece. Redes (nomes conhecidos ou três ou mais lojas iguais na região) ficam ocultas, porque a compra costuma ser centralizada.
 - Os dados vêm do OpenStreetMap, mantido por voluntários: faltam lojas e algumas podem ter fechado. Os botões do Google Maps ajudam a completar.
@@ -58,7 +60,7 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 - O app calcula o intervalo típico entre as compras de cada cliente e prevê a próxima, com o valor do pedido de costume. Vale venda por qualquer canal, desde que tenha o nome do cliente.
 - A partir da terceira compra, usa o ritmo real. Antes disso, usa o prazo "Visitar a cada" do cadastro.
-- **Hoje**, "Hora de repor": quem deve comprar agora. **Economizar**, "Quem deve repor": lista completa, com quem parou de comprar.
+- **Início**, "Quem deve repor": quem deve comprar agora e quem parou de comprar. O botão mostra quantos são.
 - "Adiar 7 dias" serve para quem respondeu que ainda tem estoque.
 - "Sugerir a semana" e "Adicionar clientes" dão prioridade a quem deve repor.
 - É uma estimativa pelo histórico: o app não conhece o estoque da loja. Se você só vende quando visita, o ritmo aprendido será o das suas visitas.
@@ -91,6 +93,6 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Arquivos
 
-- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI.
+- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início.
 - `testes/index.html`: testes dos cálculos. Abra em `http://localhost:8123/testes/`.
 - Ao mudar arquivos do app, aumente o número em `CACHE` no `app/sw.js`.

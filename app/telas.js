@@ -3,7 +3,7 @@ const $ = (s, e = document) => e.querySelector(s);
 const folha = $('#folha'), corpo = $('#folha-corpo');
 const UI = { aba: 'hoje', dia: hoje(), semana: Calc.segunda(hoje()), mes: hoje().slice(0, 7), busca: '', filtro: 'todos', calculando: new Set(), sim: null };
 const ABAS = {
-  hoje: ['Hoje', '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
+  hoje: ['Início', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],
   rotas: ['Rotas', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>'],
   clientes: ['Clientes', '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/>'],
   lucro: ['Lucro', '<path d="M4 4v16h16M8 16l4-5 3 3 5-7"/>'],
@@ -20,7 +20,7 @@ function aviso(t) {
 function abrir(titulo, html) {
   corpo.innerHTML = `<div class="folha-topo"><h2 id="folha-titulo">${h(titulo)}</h2><button class="bt mini" data-acao="fechar">Fechar</button></div>${html}`;
   if (!folha.open) folha.showModal();
-  folha.scrollTop = 0;
+  folha.scrollTop = 0; guardarVoltar();
 }
 const fechar = () => { if (folha.open) folha.close(); };
 folha.addEventListener('close', () => { if (folha.open) return; document.body.append($('#aviso')); corpo.innerHTML = ''; });
@@ -35,6 +35,7 @@ function render(topo) {
   $('#tela').innerHTML = ex + (on ? { hoje: telaHoje, rotas: telaRotas, clientes: telaClientes, lucro: telaLucro, economizar: telaEconomizar }[UI.aba]() : telaInicio());
   document.querySelectorAll('[data-mapa-rota]').forEach(el => { const r = rota(el.dataset.mapaRota); if (r) mapaRota(el, r); });
   if (topo) { scrollTo(0, 0); $('#tela').focus({ preventScroll: true }); }
+  guardarVoltar();
 }
 const gravar = msg => { const ok = salvar(); fechar(); render(); if (msg && ok) aviso(msg); };
 
@@ -103,27 +104,6 @@ function veredito(p) {
 }
 
 /* ---------- Hoje ---------- */
-function telaHoje() {
-  const H = hoje(), am = Calc.somaDias(H, 1), ativa = rotaAtiva(), doDia = db.rotas.filter(r => r.data === H), amanha = db.rotas.filter(r => r.data === am), al = alertas();
-  const plano = doDia.find(r => r.status === 'planejada'), fim = doDia.filter(r => r.status === 'concluida');
-  let html = '';
-  if (ativa) html += blocoAtivo(ativa);
-  else {
-    if (plano) {
-      const p = previsao(plano);
-      html += `<section class="estrada"><div><small>Rota de hoje</small><h2>${h(plano.nome)}</h2></div><div class="faixa-linha"></div>
-        <div class="vivo"><div><small>Paradas</small><b>${plano.paradas.length}</b></div><div><small>Distância</small><b>${km(plano.km)}</b></div><div><small>Custo previsto</small><b>${R(p.custo)}</b></div><div><small>Comissão prevista</small><b>${R(p.comissao)}</b></div></div>
-        <button class="bt faixa cheio" data-acao="iniciar" data-id="${plano.id}">Iniciar dia com GPS</button><button class="bt cheio" data-acao="verDia" data-id="${H}">Ver rota no mapa</button></section>`;
-    } else html += `<section class="estrada"><h2>${fim.length ? 'Dia encerrado' : 'Nenhuma rota para hoje'}</h2><div class="faixa-linha"></div>
-        <button class="bt faixa cheio" data-acao="verDia" data-id="${fim.length ? am : H}">${fim.length ? 'Planejar amanhã' : 'Planejar o dia'}</button><button class="bt cheio" data-acao="iniciar">Sair sem rota e contar os km</button></section>`;
-    html += fim.map(cartaoRota).join('');
-  }
-  html += `<div class="grupo"><button class="bt" data-acao="venda">Nova venda</button><button class="bt" data-acao="gasto">Novo gasto</button><button class="bt" data-acao="abastecer">Abastecer</button></div>
-  ${cartaoReposicao()}
-  <section class="cartao"><div class="linha"><h2>Amanhã</h2><button class="bt mini" data-acao="verDia" data-id="${am}">${amanha.length ? 'Abrir' : 'Planejar'}</button></div>${amanha.length ? amanha.map(r => `<p><b>${h(r.nome)}</b><br><small>${pl(r.paradas.length, 'parada', 'paradas')} · ${km(r.km)} · sobra prevista de ${R(previsao(r).liquido)}</small></p>`).join('') : '<p class="leve">Ainda sem rota.</p>'}</section>`;
-  if (al.length) html += `<section class="cartao"><h2>Precisa de atenção</h2><ul class="lista">${al.map(a => `<li class="linha"><span>${a.txt}</span><button class="bt mini" data-acao="${a.acao}" data-id="${h(a.id)}">${a.bt}</button></li>`).join('')}</ul></section>`;
-  return html;
-}
 function alertas() {
   const l = [], H = hoje();
   db.rotas.filter(r => r.status === 'planejada' && r.data < H).slice(-3).forEach(r => l.push({ txt: `A rota ${h(r.nome)} de ${diaTxt(r.data)} não foi lançada.`, acao: 'encerrar', id: r.id, bt: 'Lançar' }));
@@ -422,7 +402,7 @@ function telaEconomizar() {
   <section class="cartao"><h2>E se eu mudar a rotina?</h2><p class="leve">${s.real ? 'Ponto de partida: seus últimos 30 dias.' : 'Ponto de partida: uma estimativa. Com mais dias lançados, usa a sua média.'}</p>
   ${ran('dias', 'Dias de estrada por mês', 0, 26, 1)}${ran('kmDia', 'Km por dia', 0, 400, 1)}${ran('comDia', 'Comissão por dia de estrada', 0, 600, 1)}${ran('remotos', 'Pedidos à distância por mês', 0, 80, 1)}${ran('comRem', 'Comissão por pedido à distância', 0, 300, 1)}${ran('preco', 'Preço do litro', 3, 10, 0.01)}
   <div id="sim-res">${simResultado()}</div></section>
-  <section class="cartao"><h2>Etanol ou gasolina?</h2><form data-form="flex" novalidate><div class="duplo">${inp('pe', 'Etanol (R$/litro)', '', NUM)}${inp('pg', 'Gasolina (R$/litro)', campo(db.cfg.preco), NUM)}${inp('ke', 'Km/l com etanol', campo(Math.round(db.cfg.kmL * 7) / 10), NUM)}${inp('kg', 'Km/l com gasolina', campo(db.cfg.kmL), NUM)}</div><p class="veredito" id="flex-res">Informe o preço do etanol para comparar.</p></form></section>`;
+  <button class="bt cheio" data-acao="flex">Etanol ou gasolina: qual compensa?</button>`;
 }
 function simPadrao() {
   const H = hoje(), de = Calc.somaDias(H, -29), x = Calc.resultadoPeriodo(db, de, H, H), n = new Set(x.rotas.map(r => r.data)).size, c = x.custos, real = n >= 5;
@@ -468,17 +448,9 @@ const folhaProdutos = () => abrir('Meus produtos', `${db.produtos.length ? `<ul 
 /* ---------- Ajustes ---------- */
 function folhaAjustes() {
   const c = db.cfg, ck = Calc.custoPorKm(c);
-  const manut = m => {
-    const s = Calc.statusManutencao(m, c.odometro), sem = !m.ultimaKm || !c.odometro;
-    return `<li><button class="item" data-acao="manut" data-id="${m.id}"><span><strong>${h(m.nome)}</strong><small>${R0(m.custo)} a cada ${km(m.intervaloKm)} · ${sem ? 'informe quando foi feita' : s.falta > 0 ? `faltam ${km(s.falta)}` : 'vencida'}</small></span><span class="leve">Editar</span></button>${sem ? '' : `<div class="progresso"><i class="${s.estado}" style="width:${s.pct * 100}%"></i></div>`}</li>`;
-  };
   abrir('Ajustes', `<p class="veredito">Cada km custa <b>${R(ck.total)}</b>: ${R(ck.combustivel)} de combustível e ${R(ck.manutencao)} de desgaste.</p>
   ${form('ajustes', '', `${camposLocal(c.base, 'Local de saída')}<h3>Veículo</h3>${inp('veiculo', 'Modelo', c.veiculo)}<div class="duplo">${inp('kmL', 'Km por litro', campo(c.kmL), NUM)}${inp('preco', 'Preço do litro (R$)', campo(c.preco), NUM)}${inp('odometro', 'Km do painel', campo(c.odometro), NUM)}${inp('custoFixoMes', 'Fixos por mês (R$)', campo(c.custoFixoMes), NUM)}</div><p class="leve">Fixos: some seguro, IPVA, licenciamento e desvalorização do ano e divida por 12.</p>
   <h3>Vendas</h3><div class="duplo">${inp('comissaoPct', 'Comissão (%)', campo(c.comissaoPct), NUM)}${inp('metaMes', 'Meta do mês (R$)', campo(c.metaMes), NUM)}${inp('alimentacaoDia', 'Alimentação por dia (R$)', campo(c.alimentacaoDia), NUM)}${inp('maxVisitas', 'Máximo de visitas por dia', c.maxVisitas, NUM)}</div>${marcar('telaAcesa', 'Manter a tela acesa durante a rota', c.telaAcesa)}`, 'Salvar ajustes')}
-  <h3>Comissões</h3><p class="leve">${regraTxt(c)}</p><button class="bt" data-acao="regra">Quando recebo a comissão</button>
-  <h3>MEI</h3><p class="leve">${c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês, descontada da sobra.` : 'Desconto desligado.'}</p><button class="bt" data-acao="mei">Guia e limite do MEI</button>
-  <h3>Manutenção periódica</h3><ul class="lista">${c.manutencoes.map(manut).join('')}</ul><button class="bt" data-acao="manut">Adicionar manutenção</button>
-  <h3>Pedágios</h3><p class="leve">Cadastre cada praça uma vez. O valor entra sozinho nas rotas que passam por ela.</p>${db.pracas.length ? `<ul class="lista">${db.pracas.map(p => `<li><button class="item" data-acao="praca" data-id="${p.id}"><span><strong>${h(p.nome)}</strong><small>${p.sentido === 'um' ? 'Cobra em um sentido' : 'Cobra na ida e na volta'}</small></span><b>${R(p.valor)}</b></button></li>`).join('')}</ul>` : ''}<button class="bt" data-acao="praca">Adicionar pedágio</button>
-  <h3>Seus dados</h3><p class="leve">Ficam guardados neste aparelho. Para calcular rotas e buscar endereços, os locais são enviados aos serviços OpenStreetMap e OSRM. A busca de novos clientes envia só a região, sem a posição exata.${db.ultimoBackup && !db.exemplo ? ` Último backup: ${diaTxt(db.ultimoBackup)}.` : ''}</p><div class="grupo"><button class="bt" data-acao="backup">Fazer backup</button><button class="bt" data-acao="importar">Restaurar backup</button><button class="bt perigo" data-acao="apagarTudo">Apagar tudo</button></div>`);
+  <h3>Outros ajustes</h3><ul class="lista">${[['regra', 'Quando recebo a comissão', regraTxt(c)], ['mei', 'MEI', c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês` : 'Desligado'], ['oficina', 'Manutenção do carro', 'Óleo, pneus, freios e revisões'], ['pedagios', 'Pedágios', `${db.pracas.length} na lista`], ['produtos', 'Meus produtos', `${db.produtos.length} na lista`], ['dados', 'Cópia de segurança e privacidade', 'Salvar, restaurar ou apagar']].map(([a, t, d]) => `<li><button class="item" data-acao="${a}"><span><strong>${t}</strong><small>${d}</small></span><span class="leve">Abrir</span></button></li>`).join('')}</ul>`);
   iniciarMapaLocal(corpo);
 }

@@ -28,6 +28,7 @@ async function baixar(nome, texto, tipo) {
 const acoes = {
   ...acoesReposicao,
   ...acoesMei,
+  ...acoesInicio,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
   aba: d => { fechar(); irPara(d.id); UI.sim = null; render(true); },
   exemplo: () => { db = bancoExemplo(); salvar(); irPara('hoje'); render(true); },
@@ -141,7 +142,7 @@ const acoes = {
     + (m.id ? `<div class="grupo"><button class="bt" data-acao="manutFeita" data-id="${m.id}">Fiz agora</button><button class="bt perigo" data-acao="manutApagar" data-id="${m.id}">Excluir</button></div>` : ''));
   },
   manutFeita: d => { const m = db.cfg.manutencoes.find(x => x.id === d.id); abrir(m.nome, form('manutFeita', m.id, `${inp('odometro', 'Km do painel', campo(Math.round(db.cfg.odometro)), NUM)}${inp('valor', 'Quanto pagou (R$)', campo(m.custo), NUM)}`, 'Registrar serviço')); },
-  manutApagar: d => { if (confirm('Excluir esta manutenção da lista?')) { db.cfg.manutencoes = db.cfg.manutencoes.filter(m => m.id !== d.id); salvar(); render(); folhaAjustes(); } },
+  manutApagar: d => { if (confirm('Excluir esta manutenção da lista?')) { db.cfg.manutencoes = db.cfg.manutencoes.filter(m => m.id !== d.id); salvar(); render(); folhaOficina(); } },
   praca: d => {
     const p = db.pracas.find(x => x.id === d.id) || {};
     abrir(p.id ? 'Editar pedágio' : 'Novo pedágio', form('praca', p.id, `<div class="duplo">${inp('nome', 'Nome', p.nome)}${inp('valor', 'Tarifa (R$)', campo(p.valor), NUM)}</div>${opcoes('sentido', 'Cobrança', { ambos: 'Ida e volta', um: 'Só um sentido' }, p.sentido || 'ambos')}${camposLocal(p.id ? { ...p, nome: '' } : null, 'Onde fica')}`) + btApagar('pracas', p.id, 'Excluir pedágio'));
@@ -242,7 +243,7 @@ const envios = {
     const p = lerLocal(d);
     Object.assign(db.cfg, { base: p.lat != null ? { nome: d.endereco, ...p } : null, kmL: num(d.kmL), preco: num(d.preco, true), comissaoPct: num(d.comissaoPct), metaMes: num(d.metaMes), odometro: num(d.odometro) });
     db.configurado = true; db.inicio = hoje(); salvar(); navigator.storage?.persist?.();
-    irPara('clientes'); render(true); aviso('Pronto. Agora cadastre seus clientes.');
+    irPara('hoje'); render(true); aviso('Pronto. Agora siga os primeiros passos.');
   },
   ajustes: (f, d) => {
     if (!exigir(f, 'kmL', 'Informe quantos km o carro faz por litro.') || !exigir(f, 'preco', 'Informe o preço do litro.')) return;
@@ -353,7 +354,7 @@ const envios = {
   },
   manut: (f, d, id) => {
     if (!exigir(f, 'nome', 'Informe o nome.') || !exigir(f, 'intervaloKm', 'Informe de quantos em quantos km.')) return;
-    upsert(db.cfg.manutencoes, id, { nome: d.nome.trim(), custo: num(d.custo), intervaloKm: num(d.intervaloKm), ultimaKm: num(d.ultimaKm) }); salvar(); render(); folhaAjustes();
+    upsert(db.cfg.manutencoes, id, { nome: d.nome.trim(), custo: num(d.custo), intervaloKm: num(d.intervaloKm), ultimaKm: num(d.ultimaKm) }); salvar(); render(); folhaOficina();
   },
   manutFeita: (f, d, id) => {
     if (!exigir(f, 'odometro', 'Informe o km do painel.')) return;

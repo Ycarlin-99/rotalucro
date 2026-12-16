@@ -17,14 +17,6 @@ function listaReposicao() {
 const quandoTxt = p => (p.dias < 0 ? `esperada há ${pl(-p.dias, 'dia', 'dias')}` : p.dias === 0 ? 'esperada para hoje' : p.dias === 1 ? 'esperada para amanhã' : `esperada para ${diaTxt(p.prox)}`);
 const ritmoTxt = p => (p.aprendido ? `Compra a cada ${pl(p.intervalo, 'dia', 'dias')}${p.margem > 1 ? `, podendo variar ${p.margem}` : ''}` : `Ainda com ${pl(p.n, 'compra', 'compras')}: usa o prazo de ${p.intervalo} dias do cadastro`);
 
-function cartaoReposicao() {
-  const l = listaReposicao().filter(x => x.p.estado === 'passou' || x.p.estado === 'agora');
-  if (!l.length) return '';
-  return `<section class="cartao"><div><h2>Hora de repor</h2><p class="leve">${pl(l.length, 'cliente deve', 'clientes devem')} comprar agora. Se todos pedirem como de costume, são cerca de ${R0(Calc.soma(l, x => x.p.comissao))} de comissão.</p></div>
-  <ul class="lista">${l.slice(0, 3).map(({ c, p }) => `<li class="linha"><span><strong>${h(c.nome)}</strong><br><small>Compra ${quandoTxt(p)}</small></span><button class="bt mini" data-acao="oferta" data-id="${h(c.id)}">Oferecer</button></li>`).join('')}</ul>
-  <button class="bt" data-acao="reposicao">Ver todos</button></section>`;
-}
-
 function folhaReposicao() {
   const l = listaReposicao(), adiados = db.clientes.filter(c => previsaoDe(c)?.estado === 'adiado'), H = hoje();
   const item = ({ c, p }) => {

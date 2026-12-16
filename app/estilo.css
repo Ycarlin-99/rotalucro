@@ -55,6 +55,22 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt.cheio { width: 100%; }
 .bt:disabled { opacity: .55; cursor: default; }
 
+/* Início: um botão para cada utilidade */
+.area { display: grid; gap: 10px; margin-top: 6px; }
+.pecas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.peca { display: grid; align-content: start; justify-items: start; gap: 2px; min-height: 108px; padding: 14px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); text-align: left; cursor: pointer; }
+.peca svg, .rapidos svg { width: 28px; height: 28px; fill: none; stroke: var(--marca); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.peca svg { margin-bottom: 6px; }
+.peca b { font-weight: 650; line-height: 1.25; }
+.peca .alerta { color: var(--atencao); font-weight: 650; }
+.peca:active, .rapidos button:active { transform: translateY(1px); }
+.rapidos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rapidos button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 80px; padding: 8px 2px; border: 0; border-radius: var(--raio); background: var(--marca); color: var(--marca-tinta); font-size: .875rem; font-weight: 600; cursor: pointer; }
+.rapidos svg { stroke: currentColor; }
+details.cartao { display: block; padding-block: 6px; }
+.passos li { min-height: 44px; }
+.passos .linha { min-height: 30px; }
+
 /* Painel do dia: a estrada */
 .estrada { background: var(--asfalto); color: #fff; border-radius: var(--raio); padding: 18px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .estrada small { color: #c3d5cf; }
