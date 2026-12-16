@@ -14,15 +14,15 @@ Abra `http://localhost:8123/app/`. O botão "Ver antes com dados de exemplo" mos
 
 ## Colocar no celular
 
-O GPS só funciona em endereço seguro (`https`), então a pasta `app` precisa ser publicada. Há opções gratuitas, como Netlify e GitHub Pages. No Netlify:
+O app está publicado em **https://ycarlin-99.github.io/rotalucro/app/**
 
-1. Crie uma conta em netlify.com.
-2. Abra https://app.netlify.com/drop e arraste a pasta **`app`** (só ela).
-3. Abra no celular o endereço que aparecer.
-4. Android (Chrome): menu ⋮, "Adicionar à tela inicial". iPhone (Safari): Compartilhar, "Adicionar à Tela de Início".
-5. Ao iniciar o primeiro dia, permita o uso da localização.
+1. Abra esse endereço no celular.
+2. Android (Chrome): menu ⋮, "Adicionar à tela inicial". iPhone (Safari): Compartilhar, "Adicionar à Tela de Início".
+3. Ao iniciar o primeiro dia, permita o uso da localização.
 
-Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho. Ao atualizar, publique no mesmo site. Se o endereço mudar, faça um backup antes e restaure no novo.
+Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho.
+
+A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o endereço em alguns minutos. No celular, a versão nova aparece na segunda abertura. Se o repositório voltar a ser privado no plano gratuito, o endereço sai do ar. Se o endereço mudar, faça um backup antes e restaure no novo.
 
 ## Uso no dia a dia
 
