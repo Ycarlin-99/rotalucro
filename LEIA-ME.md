@@ -1,0 +1,96 @@
+# RotaLucro
+
+Aplicativo de celular para vendedor externo: planeja rotas, mede os km pelo GPS, registra vendas e gastos e mostra quanto sobra de cada dia.
+
+## Testar no computador
+
+Na pasta do projeto, rode:
+
+```powershell
+python -m http.server 8123 --bind 127.0.0.1
+```
+
+Abra `http://localhost:8123/app/`. O botão "Ver antes com dados de exemplo" mostra o app preenchido.
+
+## Colocar no celular
+
+O GPS só funciona em endereço seguro (`https`), então a pasta `app` precisa ser publicada. Há opções gratuitas, como Netlify e GitHub Pages. No Netlify:
+
+1. Crie uma conta em netlify.com.
+2. Abra https://app.netlify.com/drop e arraste a pasta **`app`** (só ela).
+3. Abra no celular o endereço que aparecer.
+4. Android (Chrome): menu ⋮, "Adicionar à tela inicial". iPhone (Safari): Compartilhar, "Adicionar à Tela de Início".
+5. Ao iniciar o primeiro dia, permita o uso da localização.
+
+Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho. Ao atualizar, publique no mesmo site. Se o endereço mudar, faça um backup antes e restaure no novo.
+
+## Uso no dia a dia
+
+| Quando | O que fazer |
+|---|---|
+| Uma vez | Em Ajustes: local de saída, consumo do carro, comissão, custos fixos, manutenções e pedágios |
+| Na loja | Clientes, "Cadastrar cliente", "Estou aqui agora" |
+| Domingo ou na véspera | Rotas, "Sugerir a semana", ou montar o dia e tocar em "Melhor ordem" |
+| De manhã | Hoje, "Iniciar dia com GPS" |
+| Em cada parada | "Registrar visita" |
+| No fim do dia | "Encerrar dia" e conferir km, pedágio e alimentação |
+| Quando cair comissão | Lucro, "Comissões a receber": marcar o que entrou |
+| Toda semana | Abas Lucro e Economizar; backup em Ajustes |
+
+## Como a conta é feita
+
+- **Sobra = comissão − combustível − desgaste − pedágio − alimentação − outros.** No mês, saem também os custos fixos, proporcionais aos dias.
+- **Combustível** = km rodados ÷ km por litro × preço do litro.
+- **Desgaste** = custo de cada manutenção ÷ intervalo em km. É uma reserva para óleo, pneus e freios.
+- Abastecimentos e oficina aparecem à parte como dinheiro pago. Eles não entram de novo no resultado, para não contar em dobro.
+- **Custo de ir até um cliente** = km que ele acrescenta à rota × custo por km.
+
+## Indicação de novos clientes
+
+- **Rotas**, "Buscar novos clientes no caminho": farmácias, drogarias, lojas de produtos naturais e mercados perto do trajeto, com o custo do desvio.
+- **Hoje** (com o dia iniciado) e **Clientes**: "Novos clientes perto de mim", pela posição do GPS.
+- **Rota já feita:** "Novos clientes neste caminho" usa o trajeto que o GPS gravou.
+- Quem já é cliente não aparece. Redes (nomes conhecidos ou três ou mais lojas iguais na região) ficam ocultas, porque a compra costuma ser centralizada.
+- Os dados vêm do OpenStreetMap, mantido por voluntários: faltam lojas e algumas podem ter fechado. Os botões do Google Maps ajudam a completar.
+- O serviço é gratuito e às vezes fica ocupado. Cada região baixada fica no aparelho por 60 dias, então busque em casa, ao planejar.
+
+## Previsão de reposição
+
+- O app calcula o intervalo típico entre as compras de cada cliente e prevê a próxima, com o valor do pedido de costume. Vale venda por qualquer canal, desde que tenha o nome do cliente.
+- A partir da terceira compra, usa o ritmo real. Antes disso, usa o prazo "Visitar a cada" do cadastro.
+- **Hoje**, "Hora de repor": quem deve comprar agora. **Economizar**, "Quem deve repor": lista completa, com quem parou de comprar.
+- "Adiar 7 dias" serve para quem respondeu que ainda tem estoque.
+- "Sugerir a semana" e "Adicionar clientes" dão prioridade a quem deve repor.
+- É uma estimativa pelo histórico: o app não conhece o estoque da loja. Se você só vende quando visita, o ritmo aprendido será o das suas visitas.
+
+## MEI
+
+- A guia mensal (DAS) sai da Sobra, proporcional aos dias. O padrão é a de serviços em 2026: R$ 86,05 (comércio: R$ 82,05; os dois: R$ 87,05).
+- **O valor muda todo ano** com o salário mínimo. Em janeiro, o app pede para conferir.
+- Limite anual: R$ 81.000 em 2026 e R$ 110.000 em 2027, proporcional no ano de abertura. Dá para corrigir na tela.
+- O faturamento conta as comissões recebidas no ano. Se você emite a nota em outro ano, ajuste em "Outro faturamento".
+- Avisos: guia a vencer (dia 20), 80% do limite e declaração anual (até 31 de maio).
+- "Representante comercial" não está na lista oficial de ocupações do MEI; "Promotor(a) de vendas independente" está. Confirme o seu caso com um contador.
+- O app não calcula imposto de renda da pessoa física.
+
+## Comissões a receber
+
+- Em Ajustes, "Quando recebo a comissão" define a regra: quando o cliente paga ou pela venda, e o dia em que a empresa paga. O padrão é "quando o cliente paga, no vencimento".
+- Cada venda tem um prazo (`28`, `30/60/90` ou vazio para à vista). A comissão é dividida em partes iguais entre as parcelas.
+- O prazo pode ficar no cadastro do cliente e entra sozinho na venda.
+- "Não vou receber" (devolução ou calote) tira o valor do lucro da rota e do mês da venda.
+- **Sobra** conta a comissão no dia da venda. **Dinheiro que entrou** conta só o que foi recebido, menos os gastos pagos no mês.
+
+## Limites
+
+- **GPS em segundo plano:** com a tela apagada ou outro app aberto (Waze, Maps), o celular pausa o GPS de apps web. Ao voltar, o app calcula pelo mapa a distância do trecho perdido. Para o valor exato, informe o km do painel ao encerrar.
+- **Pedágio:** você cadastra cada praça com a tarifa. O app só reconhece as praças cadastradas.
+- **Dados só no aparelho:** limpar os dados do navegador apaga tudo. Faça backup.
+- **Rotas e endereços** usam serviços públicos gratuitos (OSRM e OpenStreetMap), sem garantia de disponibilidade e indicados para uso individual. Sem eles, o app estima a distância. Eles recebem os locais pesquisados, mas não nomes de clientes, vendas ou gastos.
+- **Valores iniciais** de manutenção e alimentação são estimativas. Troque pelos seus.
+
+## Arquivos
+
+- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI.
+- `testes/index.html`: testes dos cálculos. Abra em `http://localhost:8123/testes/`.
+- Ao mudar arquivos do app, aumente o número em `CACHE` no `app/sw.js`.

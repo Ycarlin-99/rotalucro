@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><meta charset="utf-8"><title>Testes dos cálculos</title>
+<body style="font:15px system-ui;padding:20px"><h1>Testes dos cálculos</h1><pre id="s"></pre>
+<script src="../app/calc.js"></script>
+<script>
+const s = document.getElementById('s'); let falhas = 0, total = 0;
+const t = (nome, obtido, esperado, tol = 1e-6) => {
+  total++;
+  const ok = typeof esperado === 'number' ? Math.abs(obtido - esperado) <= tol : JSON.stringify(obtido) === JSON.stringify(esperado);
+  if (!ok) falhas++;
+  s.textContent += `${ok ? 'OK   ' : 'FALHA'} ${nome}${ok ? '' : ` — obtido ${JSON.stringify(obtido)}, esperado ${JSON.stringify(esperado)}`}\n`;
+};
+const C = Calc;
+// datas
+t('virada de mês', C.somaDias('2026-12-31', 1), '2027-01-01');
+t('segunda da semana (domingo)', C.segunda('2026-12-20'), '2026-12-14');
+t('dias em fevereiro bissexto', C.diasNoMes('2028-02-10'), 29);
+// distância São Paulo–Rio ≈ 360 km em linha reta
+t('haversine SP–Rio', C.haversine({ lat: -23.5505, lng: -46.6333 }, { lat: -22.9068, lng: -43.1729 }), 360, 3);
+
+// otimização: compara com força bruta
+const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+let sem = 7; const rnd = () => (sem = sem * 16807 % 2147483647) / 2147483647;
+const pontos = n => Array.from({ length: n }, () => ({ lat: -22 + rnd(), lng: -47 + rnd() }));
+for (const voltar of [true, false]) for (let k = 0; k < 5; k++) {
+  const D = C.matrizEstimada(pontos(7));
+  const bruta = Math.min(...perm([1, 2, 3, 4, 5, 6]).map(o => C.kmDaOrdem(D, o, voltar)));
+  t(`rota ótima = força bruta (voltar=${voltar}, ${k + 1})`, C.kmDaOrdem(D, C.otimizarOrdem(D, voltar), voltar), bruta, 1e-6);
+}
+{ const D = C.matrizEstimada(pontos(21)), o = C.otimizarOrdem(D, true);
+  t('20 paradas: todas presentes, sem repetir', [...o].sort((a, b) => a - b), Array.from({ length: 20 }, (_, i) => i + 1));
+  t('20 paradas: melhor que a ordem original', C.kmDaOrdem(D, o, true) < C.kmDaOrdem(D, Array.from({ length: 20 }, (_, i) => i + 1), true), true); }
+t('uma parada', C.otimizarOrdem([[0, 5], [5, 0]], true), [1]);
+t('nenhuma parada', C.otimizarOrdem([[0]], true), []);
+t('km extra por parada', C.kmExtraPorParada([[0, 10, 10], [10, 0, 2], [10, 2, 0]], [1, 2], true), [2, 2]);
+
+// pedágio ida e volta pela mesma estrada
+const ida = [[-22, -47], [-22, -46.9], [-22, -46.8]], praca = { lat: -22.0005, lng: -46.9, valor: 10 };
+t('pedágio nos dois sentidos', C.pedagiosNoCaminho([...ida, ...ida.slice().reverse()], [praca])[0]?.total, 20);
+t('pedágio em um sentido', C.pedagiosNoCaminho([...ida, ...ida.slice().reverse()], [{ ...praca, sentido: 'um' }])[0]?.total, 10);
+t('pedágio longe não conta', C.pedagiosNoCaminho(ida, [{ lat: -22.05, lng: -46.9, valor: 10 }]).length, 0);
+
+t('distância até o caminho', C.posicaoNaRota({ lat: -22.009, lng: -46.85 }, ida).dist, 0.995, 0.01);
+t('altura no caminho', C.posicaoNaRota({ lat: -22.009, lng: -46.85 }, ida).em, 1);
+t('caminho de um ponto só (GPS)', C.posicaoNaRota({ lat: -22.009, lng: -47 }, [[-22, -47]]).dist, 1, 0.01);
+
+// custos
+const cfg = { preco: 6, kmL: 12, comissaoPct: 5, custoFixoMes: 310, manutencoes: [{ custo: 300, intervaloKm: 10000 }, { custo: 2000, intervaloKm: 40000 }] };
+t('custo por km', C.custoPorKm(cfg).total, 0.5 + 0.03 + 0.05);
+t('venda mínima', C.vendaMinima(100, 5), 2000);
+t('consumo real (parcial entra nos litros)', C.consumoReal([{ odometro: 1000, litros: 40, cheio: true }, { odometro: 1200, litros: 10, cheio: false }, { odometro: 1500, litros: 30, cheio: true }]), 12.5);
+t('consumo sem dados', C.consumoReal([{ odometro: 1000, litros: 40, cheio: true }]), null);
+t('manutenção vencida', C.statusManutencao({ ultimaKm: 0, intervaloKm: 10000 }, 10500).estado, 'vencida');
+t('manutenção perto', C.statusManutencao({ ultimaKm: 0, intervaloKm: 10000 }, 9500).estado, 'perto');
+
+const db = { cfg, inicio: '2026-12-01',
+  rotas: [{ id: 'r', data: '2026-12-10', status: 'concluida', kmReal: 100, inicio: 36e5, fim: 9 * 36e5, paradas: [{ clienteId: 'c', feito: 1 }] }, { id: 'p', data: '2026-12-11', status: 'planejada', kmReal: 0, paradas: [] }],
+  vendas: [{ data: '2026-12-10', rotaId: 'r', clienteId: 'c', canal: 'presencial', valor: 4000, comissao: 200 }, { data: '2026-12-11', clienteId: 'c', canal: 'whatsapp', valor: 1000, comissao: 50 }],
+  gastos: [{ data: '2026-12-10', rotaId: 'r', cat: 'pedagio', valor: 12 }, { data: '2026-12-10', rotaId: 'r', cat: 'abastecimento', valor: 250 }, { data: '2026-12-10', rotaId: 'r', cat: 'alimentacao', valor: 30 }] };
+const rr = C.resultadoRota(db, db.rotas[0]);
+t('rota: abastecimento não conta em dobro', rr.custo, 58 + 42);
+t('rota: líquido', rr.liquido, 100);
+t('rota: líquido por hora', rr.porHora, 12.5);
+const rp = C.resultadoPeriodo(db, '2026-12-01', '2026-12-31', '2026-12-10');
+t('mês: fixo só até hoje', rp.custos.fixos, 100);
+t('mês: líquido', rp.liquido, 250 - 100 - 100);
+t('mês: à distância', rp.remoto, 50);
+t('mês: pago em caixa', rp.caixa, 250);
+
+// comissões a receber
+t('prazo 30/60/90', C.lerPrazo('30/60/90'), [30, 60, 90]);
+t('prazo vazio é à vista', C.lerPrazo('à vista'), [0]);
+const cq = { quandoRecebe: 'quitacao', diaComissao: 0 }, pv = C.montarParcelas({ valor: 1000, pct: 10, prazo: '30/60/90', data: '2026-12-16' }, cq);
+t('parcelas somam a comissão exata', [pv.map(p => p.valor), C.centavos(C.soma(pv, p => p.valor))], [[33.33, 33.33, 33.34], 100]);
+t('vencimentos', pv.map(p => p.prev), ['2027-01-15', '2027-02-14', '2027-03-16']);
+t('divisão exata não perde centavo', C.montarParcelas({ valor: 580, pct: 10, prazo: '30/60', data: '2026-12-16' }, cq).map(p => p.valor), [29, 29]);
+t('empresa paga dia 10 do mês seguinte', C.dataPrevista('2026-12-16', 28, { quandoRecebe: 'quitacao', diaComissao: 10 }), '2027-02-10');
+t('recebe pela venda', C.dataPrevista('2026-12-16', 60, { quandoRecebe: 'venda', diaComissao: 10 }), '2027-01-10');
+t('dia 31 em fevereiro', C.dataPrevista('2027-01-20', 0, { quandoRecebe: 'venda', diaComissao: 31 }), '2027-02-28');
+const pc = { parcelas: [{ prev: '2026-12-01', valor: 10, pago: '2026-12-05' }, { prev: '2026-12-10', valor: 20 }, { prev: '2026-12-16', valor: 30 }, { prev: '2027-01-10', valor: 40 }, { prev: '2026-12-02', valor: 50, perdida: true }] };
+t('resumo de comissões', C.resumoComissoes({ vendas: [pc] }, '2026-12-01', '2026-12-31', '2026-12-16'), { aReceber: 90, atrasada: 20, previstaNoPeriodo: 30, recebida: 10 });
+t('parcela perdida sai da comissão', C.comissaoDe(pc), 100);
+
+// clientes
+t('última visita', C.ultimaVisita(db, { id: 'c' }), '2026-12-10');
+t('atraso', C.atraso(db, { id: 'c', frequencia: 7 }, '2026-12-20'), 3);
+t('nunca visitado', C.atraso(db, { id: 'x', frequencia: 7 }, '2026-12-20'), 999);
+t('comissão esperada pelo cadastro', C.comissaoEsperada(db, { id: 'x', pedidoMedio: 1000 }), 50);
+const base = { lat: 0, lng: 0 }, leste = [1, 2, 3].map(i => ({ id: 'L' + i, lat: .01 * i, lng: 1 })), oeste = [1, 2, 3].map(i => ({ id: 'O' + i, lat: -.01 * i, lng: -1 }));
+const gr = C.agruparPorDia([leste[0], oeste[0], leste[1], oeste[1], leste[2], oeste[2]], base, 5, 3).map(g => g.map(c => c.id[0]).join('')).sort();
+t('agrupa por direção', gr, ['LLL', 'OOO']);
+t('respeita o limite por dia', C.agruparPorDia([...leste, ...oeste], base, 1, 4)[0].length, 4);
+
+const perto4 = [1, 2, 3, 4].map(i => ({ lat: .01 * i, lng: .01 }));
+t('semana: dia curto fica junto', C.dividirSemana(perto4, base, 5, 8).length, 1);
+t('semana: lados opostos e longe são divididos', C.dividirSemana([...leste, ...oeste], base, 5, 8).map(g => g.length), [3, 3]);
+t('semana: ninguém fica de fora', C.dividirSemana([...leste, ...oeste], base, 2, 8).flat().length, 6);
+
+// MEI
+const mei = { ativo: true, valores: { 2026: 86.05 }, desdeApp: '2026-10-15', outras: { 2026: 1000 } };
+t('guia: ano sem valor usa o último', C.dasDoAno(mei, 2027), 86.05);
+t('guia desligada', C.dasDoAno({ ...mei, ativo: false }, 2026), 0);
+t('limites 2026, 2027 e 2028', [2026, 2027, 2028].map(a => C.limiteMei(mei, a)), [81000, 110000, 110000]);
+t('limite proporcional à abertura', C.limiteMei({ ...mei, abertura: '2027-10-20' }, 2027), 27500, 0.01);
+t('limite cheio no ano seguinte à abertura', C.limiteMei({ ...mei, abertura: '2026-10-20' }, 2027), 110000);
+const dm = { cfg: { mei }, vendas: [pc], gastos: [{ cat: 'das', comp: '2026-10' }] };
+const fm = C.faturamentoMei(dm, 2026, '2026-12-16');
+t('faturamento: recebido + outras; previsto até dezembro', [fm.total, fm.previsto], [1010, 1060]);
+t('guias: paga some, antes do dia 10 não avisa', C.guiasPendentes(dm, '2026-12-09'), []);
+t('guias: avisa a partir do dia 10', C.guiasPendentes(dm, '2026-12-10'), [{ comp: '2026-11', venc: '2026-12-20' }]);
+t('guias: virada de ano', C.guiasPendentes(dm, '2027-01-15').map(g => g.venc), ['2026-12-20', '2027-01-20']);
+const dr = { cfg: { ...cfg, mei }, inicio: '2026-12-01', rotas: [], vendas: [], gastos: [{ data: '2026-12-05', cat: 'das', comp: '2026-11', valor: 86.05 }] };
+const rm = C.resultadoPeriodo(dr, '2026-12-01', '2026-12-31', '2026-12-31');
+t('guia desconta uma vez só da sobra', [C.centavos(rm.custos.impostos), C.centavos(rm.liquido), rm.caixa], [86.05, -396.05, 86.05]);
+
+// reposição
+const vd = (...ds) => ds.map(([data, valor = 1000]) => ({ data, valor, comissao: valor * .1 }));
+const q1 = C.previsaoCompra(vd(['2026-09-01'], ['2026-09-26'], ['2026-10-21'], ['2026-11-15'], ['2026-11-16', 200]), 30, '2026-12-09');
+t('ritmo de 25 dias, complemento não vira compra nova', [q1.n, q1.intervalo, q1.ultima, q1.prox, q1.dias, q1.estado], [4, 25, '2026-11-16', '2026-12-11', 2, 'agora']);
+t('pedido típico pela mediana', q1.valor, 1000);
+t('uma falha não estraga o ritmo', C.previsaoCompra(vd(['2026-08-01'], ['2026-08-21'], ['2026-09-10'], ['2026-11-01'], ['2026-11-21']), 30, '2026-12-01').intervalo, 20);
+const q2 = C.previsaoCompra(vd(['2026-12-01']), 30, '2026-12-10');
+t('uma compra: usa o prazo do cadastro', [q2.aprendido, q2.intervalo, q2.estado], [false, 30, 'futuro']);
+const r20 = vd(['2026-09-01'], ['2026-09-21'], ['2026-10-11']);
+t('passou da hora', C.previsaoCompra(r20, 30, '2026-11-10').estado, 'passou');
+t('parou de comprar', C.previsaoCompra(r20, 30, '2026-11-21').estado, 'sumiu');
+t('adiado', C.previsaoCompra(r20, 30, '2026-11-10', '2026-11-10', '2026-11-17').estado, 'adiado');
+t('adiamento vence', C.previsaoCompra(r20, 30, '2026-11-17', '2026-11-10', '2026-11-17').estado, 'passou');
+t('sem adiamento (null)', C.previsaoCompra(r20, 30, '2026-11-10', null, null).estado, 'passou');
+t('sem compras', C.previsaoCompra([], 30, '2026-12-01'), null);
+
+// GPS
+const p0 = { lat: -22, lng: -47, acc: 10, t: 0 };
+t('GPS: primeiro ponto', C.avaliarPonto(null, p0).tipo, 'primeiro');
+t('GPS: sinal ruim', C.avaliarPonto(p0, { ...p0, lat: -22.01, acc: 200, t: 6e4 }).tipo, 'ignorar');
+t('GPS: parado', C.avaliarPonto(p0, { ...p0, lat: -22.0001, t: 6e4 }).tipo, 'ignorar');
+t('GPS: andou', C.avaliarPonto(p0, { ...p0, lat: -22.01, t: 6e4 }).tipo, 'andou');
+t('GPS: salto impossível', C.avaliarPonto(p0, { ...p0, lat: -23, t: 1e4 }).tipo, 'ignorar');
+t('GPS: trecho sem sinal', C.avaliarPonto(p0, { ...p0, lat: -22.1, t: 6e5 }).tipo, 'falha');
+s.textContent += `\n${total - falhas} de ${total} passaram`;
+document.title = falhas ? `${falhas} FALHAS` : 'Testes OK';
+</script></body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RotaLucro</title>
+<meta name="description" content="Planeje rotas de venda, controle gastos e veja o lucro de cada dia.">
+<meta name="theme-color" content="#16302b">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="estilo.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script defer src="calc.js"></script>
+<script defer src="dados.js"></script>
+<script defer src="mapa.js"></script>
+<script defer src="telas.js"></script>
+<script defer src="reposicao.js"></script>
+<script defer src="mei.js"></script>
+<script defer src="acoes.js"></script>
+<script defer src="indicacoes.js"></script>
+</head>
+<body>
+<header class="topo">
+  <h1 id="titulo">RotaLucro</h1>
+  <button class="bt-topo" id="bt-ajustes" data-acao="ajustes">Ajustes</button>
+</header>
+<main id="tela" tabindex="-1"></main>
+<nav class="abas" aria-label="Principal" id="abas"></nav>
+<dialog id="folha" aria-labelledby="folha-titulo"><div class="folha-corpo" id="folha-corpo"></div></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript>Este aplicativo precisa do JavaScript ativado.</noscript>
+</body>
+</html>

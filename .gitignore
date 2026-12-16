@@ -1,0 +1,10 @@
+# Dados pessoais exportados pelo app
+*backup*.json
+*.csv
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+.claude/settings.local.json

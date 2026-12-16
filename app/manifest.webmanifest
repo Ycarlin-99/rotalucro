@@ -1,0 +1,17 @@
+{
+  "name": "RotaLucro – rotas, gastos e comissões",
+  "short_name": "RotaLucro",
+  "description": "Planeje rotas de venda, controle gastos e veja o lucro de cada dia.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16302b",
+  "theme_color": "#16302b",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
