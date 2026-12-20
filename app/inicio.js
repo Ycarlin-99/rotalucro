@@ -84,7 +84,36 @@ function cartaoInstalar() {
   <button class="bt mini" data-acao="naoInstalar">Agora não</button></section>`;
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!folha.open) render(); });
-addEventListener('appinstalled', () => { pedidoInstalar = null; aviso('App instalado. Agora abra pelo ícone na tela inicial.'); if (!folha.open) render(); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; UI.instalouAgora = true; aviso('App instalado. Agora abra pelo ícone na tela inicial.'); if (!folha.open) render(); });
+
+/* ---------- Só celular: no computador mostra o código QR; no celular, pede para instalar ---------- */
+const ENDERECO = 'https://ycarlin-99.github.io/rotalucro/app/';
+const celular = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+const local = () => ['localhost', '127.0.0.1'].includes(location.hostname) && !sessionStorage.testePortao;
+const navegadorDeApp = () => /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(navigator.userAgent);
+function portao() {
+  if (local()) return '';
+  if (!celular()) return 'computador';
+  if (!instalado() && !sessionStorage.semInstalar) return 'instalar';
+  return '';
+}
+function telaPortao(tipo) {
+  const temDados = db.configurado && !db.exemplo;
+  if (tipo === 'computador') return `<section class="portao"><img src="icone-192.png" alt="" width="72" height="72"><h2>O RotaLucro é um aplicativo de celular</h2>
+    <p>Aponte a câmera do celular para o código e toque no link que aparecer. Funciona em Android e iPhone.</p>
+    <img class="qr" src="qr.svg" alt="Código QR com o endereço do aplicativo" width="220" height="220"><p class="leve">Ou digite no navegador do celular:<br><b>${ENDERECO.replace('https://', '')}</b></p>
+    ${temDados ? '<p class="veredito atencao">Há dados seus salvos neste computador. Faça uma cópia e restaure no celular, em Início, "Cópia de segurança".</p><button class="bt forte" data-acao="backup">Fazer cópia dos dados</button>' : ''}</section>`;
+  const so = sistema();
+  const passos = navegadorDeApp() ? '<li>Este link abriu dentro de outro aplicativo. Toque nos <b>três pontos</b> e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</li>'
+    : so === 'ios' ? '<li>Toque em <b>Compartilhar</b>: o quadrado com a seta para cima, embaixo no Safari ou no alto no Chrome.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra o RotaLucro pelo ícone novo.</li>'
+    : '<li>Toque no menu <b>⋮</b> do Chrome, no alto à direita.</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Abra o RotaLucro pelo ícone novo.</li>';
+  return `<section class="portao"><img src="icone-192.png" alt="" width="72" height="72">
+    ${UI.instalouAgora ? '<h2>Pronto, está instalado</h2><p>Feche o navegador e abra o RotaLucro pelo ícone na tela inicial.</p>' : `<h2>Instale o RotaLucro no celular</h2>
+    <p>Ele funciona como aplicativo: abre pelo ícone, em tela cheia e sem internet.</p>
+    ${pedidoInstalar ? '<button class="bt faixa cheio" data-acao="instalar">Instalar o app</button>' : `<ol class="passos-instalar">${passos}</ol>`}
+    ${so === 'ios' && temDados ? '<p class="veredito atencao">No iPhone, o app instalado não vê os dados deste navegador. Faça uma cópia antes e restaure no app.</p><button class="bt" data-acao="backup">Fazer cópia dos dados</button>' : ''}`}
+    <button class="bt-link" data-acao="semInstalar">Continuar sem instalar</button></section>`;
+}
 
 /* Cada utilidade que antes ficava dentro de Ajustes */
 function folhaOficina() {
@@ -105,6 +134,7 @@ const folhaDados = () => abrir('Cópia de segurança', `<p>Seus clientes, vendas
 
 const acoesInicio = {
   oficina: folhaOficina, pedagios: folhaPedagios, flex: folhaFlex, dados: folhaDados,
+  semInstalar: () => { sessionStorage.semInstalar = 1; inicioTela(); },
   instalar: async () => { const p = pedidoInstalar; if (!p) return; pedidoInstalar = null; p.prompt(); await p.userChoice.catch(() => {}); render(); },
   naoInstalar: () => { db.cfg.naoInstalar = true; gravar('Tudo bem. Se mudar de ideia, está em Ajustes.'); },
   comoInstalar: () => { db.cfg.naoInstalar = false; fechar(); irPara('hoje'); salvar(); render(true); },

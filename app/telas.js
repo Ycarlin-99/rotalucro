@@ -27,6 +27,9 @@ folha.addEventListener('close', () => { if (folha.open) return; document.body.ap
 folha.addEventListener('click', e => { if (e.target === folha) fechar(); });
 
 function render(topo) {
+  const pt = portao();
+  document.body.classList.toggle('no-portao', !!pt);
+  if (pt) { $('#abas').hidden = $('#bt-ajustes').hidden = true; $('#titulo').textContent = 'RotaLucro'; $('#tela').innerHTML = telaPortao(pt); return; }
   const on = db.configurado;
   $('#abas').hidden = $('#bt-ajustes').hidden = !on;
   $('#abas').innerHTML = Object.entries(ABAS).map(([k, [n, i]]) => `<button data-acao="aba" data-id="${k}" ${UI.aba === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${n}</button>`).join('');

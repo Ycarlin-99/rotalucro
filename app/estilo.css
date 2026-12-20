@@ -64,6 +64,16 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt.cheio { width: 100%; }
 .bt:disabled { opacity: .55; cursor: default; }
 
+/* Só celular: tela do computador e pedido de instalação */
+.portao { display: grid; justify-items: center; gap: 14px; max-width: 420px; margin: 24px auto; padding: 28px 22px; text-align: center; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
+.portao h2 { margin: 0; font-size: 1.35rem; text-wrap: balance; }
+.portao p { margin: 0; }
+.portao > img:first-child { border-radius: 16px; }
+.portao .qr { width: 220px; height: 220px; padding: 10px; background: #fff; border-radius: 12px; }
+.passos-instalar { display: grid; gap: 10px; margin: 0; padding-left: 1.4em; text-align: left; justify-self: stretch; }
+.bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
+body.no-portao .abas { display: none; }
+
 /* Início: um botão para cada utilidade */
 .area { display: grid; gap: 10px; margin-top: 6px; }
 .pecas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

@@ -10,7 +10,7 @@ async function recalcular(r, otimizar) {
 async function refazerPlanejadas(qual) {
   for (const r of db.rotas.filter(r => r.status === 'planejada' && r.data >= hoje() && r.paradas.length && qual(r))) await recalcular(r);
 }
-function inicioTela() { render(true); if (!db.configurado) iniciarMapaLocal($('#tela')); }
+function inicioTela() { render(true); if (!db.configurado && !portao()) iniciarMapaLocal($('#tela')); }
 function recomecar() { desligarGPS(); db = bancoVazio(); salvar(); fechar(); UI.aba = 'hoje'; UI.sim = null; inicioTela(); }
 
 async function baixar(nome, texto, tipo) {
@@ -401,10 +401,10 @@ document.addEventListener('input', e => {
 });
 
 inicioTela();
-if (rotaAtiva()) ligarGPS();
+if (rotaAtiva() && !portao()) ligarGPS();
 { // atalhos do ícone: index.html?atalho=venda
   const at = new URLSearchParams(location.search).get('atalho');
   if (at) history.replaceState(history.state, '', location.pathname);
-  if (db.configurado && ['venda', 'visita', 'gasto', 'abastecer'].includes(at)) acoes[at]({});
+  if (db.configurado && !portao() && ['venda', 'visita', 'gasto', 'abastecer'].includes(at)) acoes[at]({});
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) navigator.serviceWorker.register('sw.js').catch(() => {});

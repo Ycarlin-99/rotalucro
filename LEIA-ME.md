@@ -20,7 +20,7 @@ O app está publicado em **https://ycarlin-99.github.io/rotalucro/app/**
 2. Android (Chrome): menu ⋮, "Adicionar à tela inicial". iPhone (Safari): Compartilhar, "Adicionar à Tela de Início".
 3. Ao iniciar o primeiro dia, permita o uso da localização.
 
-O próprio app mostra no Início o cartão "Use como aplicativo" enquanto não estiver instalado. Depois de instalado, um toque longo no ícone abre atalhos para Nova venda, Registrar visita, Novo gasto e Abastecer.
+O RotaLucro é só para celular (Android e iPhone). No computador, o endereço mostra apenas um código QR para abrir no celular. No celular, ele pede para ser instalado na tela inicial antes do uso; "Continuar sem instalar" libera o uso no navegador até fechar a aba. No iPhone, o app instalado não vê os dados salvos no Safari: faça uma cópia de segurança antes e restaure no app. Para testar no computador, use o servidor local (localhost), que não tem essa trava. Depois de instalado, um toque longo no ícone abre atalhos para Nova venda, Registrar visita, Novo gasto e Abastecer.
 
 Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho.
 
