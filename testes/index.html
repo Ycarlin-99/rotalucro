@@ -113,6 +113,18 @@ const dr = { cfg: { ...cfg, mei }, inicio: '2026-12-01', rotas: [], vendas: [], 
 const rm = C.resultadoPeriodo(dr, '2026-12-01', '2026-12-31', '2026-12-31');
 t('guia desconta uma vez só da sobra', [C.centavos(rm.custos.impostos), C.centavos(rm.liquido), rm.caixa], [86.05, -396.05, 86.05]);
 
+// metas
+const dmt = { inicio: '2026-12-01', cfg: { ...cfg, metaVendas: 20, metaVendasDia: 2, metaVendido: 10000, metaMes: 0, mei: { ...mei, ativo: false } }, rotas: [], gastos: [],
+  vendas: [['2026-12-16', 1000], ['2026-12-16', 500], ['2026-12-14', 300], ['2026-12-02', 200], ['2026-11-30', 999]].map(([data, valor]) => ({ data, valor, comissao: valor / 10 })) };
+const mt = C.metasDoMes(dmt, '2026-12-16');
+t('metas: contagem hoje, semana e mês', [mt.conta.hoje, mt.conta.semana, mt.conta.mes, mt.conta.vendidoMes], [2, 3, 4, 2000]);
+t('metas: dias úteis restantes contando hoje', mt.uteis, 12);
+t('metas: só as definidas, na ordem', mt.lista.map(m => m.chave), ['vendas', 'vendido']);
+t('metas: falta e por dia', [mt.lista[0].falta, mt.lista[0].porDia, mt.lista[1].pct], [16, 16 / 12, 0.2]);
+t('metas: meta do dia batida', [mt.dia.atual, mt.dia.falta, mt.dia.pct], [2, 0, 1]);
+t('metas: domingo sem venda não cobra a meta do dia', C.metasDoMes(dmt, '2026-12-20').dia, null);
+t('metas: sem metas', C.metasDoMes({ ...dmt, cfg: { ...cfg, mei: dmt.cfg.mei } }, '2026-12-16').lista.length + (C.metasDoMes({ ...dmt, cfg: { ...cfg, mei: dmt.cfg.mei } }, '2026-12-16').dia ? 1 : 0), 0);
+
 // reposição
 const vd = (...ds) => ds.map(([data, valor = 1000]) => ({ data, valor, comissao: valor * .1 }));
 const q1 = C.previsaoCompra(vd(['2026-09-01'], ['2026-09-26'], ['2026-10-21'], ['2026-11-15'], ['2026-11-16', 200]), 30, '2026-12-09');

@@ -74,6 +74,13 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
 body.no-portao .abas { display: none; }
 
+/* Metas */
+.meta { display: grid; gap: 6px; margin-top: 12px; }
+.meta .linha span { font-variant-numeric: tabular-nums; color: var(--tinta2); font-size: .9rem; }
+.progresso i.feita { background: var(--bom); }
+.kpis.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metas h2 { margin: 0; }
+
 /* Início: um botão para cada utilidade */
 .area { display: grid; gap: 10px; margin-top: 6px; }
 .pecas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

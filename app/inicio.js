@@ -46,6 +46,7 @@ function telaHoje() {
   const semKm = !db.cfg.odometro || !db.cfg.manutencoes.some(x => x.ultimaKm > 0);
   return `${ativa ? blocoAtivo(ativa) : cartaoDia()}${cartaoInstalar()}${primeirosPassos()}
   <section class="area"><h2>Registrar</h2><div class="rapidos">${[['venda', 'Venda'], ['visita', 'Visita'], ['gasto', 'Gasto'], ['abastecer', 'Abastecer']].map(([k, n]) => `<button data-acao="${k}">${icone(k)}${n}</button>`).join('')}</div></section>
+  ${cartaoMetas()}
   ${al.length ? `<details class="cartao" data-atencao ${UI.atencao ? 'open' : ''}><summary>Precisa de atenção (${al.length})</summary><ul class="lista">${al.map(a => `<li class="linha"><span>${a.txt}</span><button class="bt mini" data-acao="${a.acao}" data-id="${h(a.id)}">${a.bt}</button></li>`).join('')}</ul></details>` : ''}
   ${area('Rotas e clientes', [
     peca('rotas', 'Planejar rotas', amanha.length ? `Amanhã: ${pl(nAm, 'parada', 'paradas')}` : 'Amanhã sem rota', 'verDia', am),

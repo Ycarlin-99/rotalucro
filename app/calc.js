@@ -304,6 +304,21 @@ const Calc = (() => {
     return grupos;
   }
 
+  /* ---------- Metas do mês: contagem de vendas e quanto falta, dividido pelos dias úteis que restam (seg. a sex., contando hoje) ---------- */
+  function metasDoMes(db, hoje) {
+    const c = db.cfg, mes = hoje.slice(0, 7), ini = mes + '-01', fim = `${mes}-${diasNoMes(hoje)}`, seg = segunda(hoje), dom = somaDias(seg, 6);
+    const entre = (a, b) => db.vendas.filter(v => v.data >= a && v.data <= b), vMes = entre(ini, fim), vHoje = entre(hoje, hoje);
+    let uteis = 0;
+    for (let d = hoje; d <= fim; d = somaDias(d, 1)) if (data(d).getDay() % 6) uteis++;
+    const conta = { hoje: vHoje.length, semana: entre(seg, dom).length, mes: vMes.length, vendidoHoje: soma(vHoje, v => v.valor), vendidoMes: soma(vMes, v => v.valor) };
+    const meta = (chave, nome, atual, alvo, tipo) => { const falta = Math.max(0, alvo - atual); return { chave, nome, atual, alvo, tipo, falta, pct: Math.max(0, Math.min(1, atual / alvo)), porDia: falta / Math.max(1, uteis) }; };
+    const lista = [];
+    if (c.metaVendas > 0) lista.push(meta('vendas', 'Vendas no mês', conta.mes, c.metaVendas, 'n'));
+    if (c.metaVendido > 0) lista.push(meta('vendido', 'Vendido no mês', conta.vendidoMes, c.metaVendido, 'r'));
+    if (c.metaMes > 0) lista.push(meta('sobra', 'Sobra no mês', resultadoPeriodo(db, ini, fim, hoje).liquido, c.metaMes, 'r'));
+    return { conta, lista, uteis, dia: c.metaVendasDia > 0 && (data(hoje).getDay() % 6 || conta.hoje) ? meta('dia', 'Vendas hoje', conta.hoje, c.metaVendasDia, 'n') : null };
+  }
+
   /* ---------- GPS: decide se um ponto novo conta como deslocamento ---------- */
   function avaliarPonto(ultimo, p) {
     if (p.acc > 60) return { tipo: 'ignorar' };
@@ -315,5 +330,5 @@ const Calc = (() => {
     return { tipo: 'andou', km };
   }
 
-  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto };
+  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes };
 })();

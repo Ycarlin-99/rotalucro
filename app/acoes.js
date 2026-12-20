@@ -29,6 +29,7 @@ const acoes = {
   ...acoesReposicao,
   ...acoesMei,
   ...acoesInicio,
+  ...acoesMetas,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
   aba: d => { fechar(); irPara(d.id); UI.sim = null; render(true); },
   exemplo: () => { db = bancoExemplo(); salvar(); irPara('hoje'); render(true); },
@@ -237,7 +238,7 @@ const acharParcela = chave => { const k = chave.lastIndexOf(':'), v = db.vendas.
 const rotaDoDia = d => (db.rotas.find(r => r.data === d && r.status === 'andamento') || db.rotas.find(r => r.data === d && r.status === 'concluida'))?.id || null;
 
 const envios = {
-  ...enviosMei,
+  ...enviosMetas, ...enviosMei,
   inicio: (f, d) => {
     if (!exigir(f, 'kmL', 'Informe quantos km o carro faz por litro.') || !exigir(f, 'preco', 'Informe o preço do litro.') || !exigir(f, 'comissaoPct', 'Informe a sua comissão.')) return;
     const p = lerLocal(d);
@@ -248,7 +249,7 @@ const envios = {
   ajustes: (f, d) => {
     if (!exigir(f, 'kmL', 'Informe quantos km o carro faz por litro.') || !exigir(f, 'preco', 'Informe o preço do litro.')) return;
     const p = lerLocal(d), ant = db.cfg.base;
-    Object.assign(db.cfg, { base: p.lat != null ? { nome: d.endereco, ...p } : null, veiculo: d.veiculo, kmL: num(d.kmL), preco: num(d.preco, true), odometro: num(d.odometro), custoFixoMes: num(d.custoFixoMes), comissaoPct: num(d.comissaoPct), metaMes: num(d.metaMes), alimentacaoDia: num(d.alimentacaoDia), maxVisitas: Math.max(1, Math.round(num(d.maxVisitas))), telaAcesa: !!d.telaAcesa });
+    Object.assign(db.cfg, { base: p.lat != null ? { nome: d.endereco, ...p } : null, veiculo: d.veiculo, kmL: num(d.kmL), preco: num(d.preco, true), odometro: num(d.odometro), custoFixoMes: num(d.custoFixoMes), comissaoPct: num(d.comissaoPct), alimentacaoDia: num(d.alimentacaoDia), maxVisitas: Math.max(1, Math.round(num(d.maxVisitas))), telaAcesa: !!d.telaAcesa });
     UI.sim = null; gravar('Ajustes salvos.');
     if (ant?.lat !== db.cfg.base?.lat || ant?.lng !== db.cfg.base?.lng) refazerPlanejadas(() => true);
   },
@@ -264,7 +265,7 @@ const envios = {
     const data = d.data || hoje(), atual = db.vendas.find(v => v.id === id), antes = atual && { ...atual };
     const v = upsert(db.vendas, id, { clienteId: d.clienteId || null, valor: num(d.valor), pct: num(d.pct), prazo: d.prazo.trim(), canal: d.canal, data, rotaId: d.canal === 'presencial' ? rotaDoDia(data) : null });
     const refazer = aplicarComissao(v, antes);
-    gravar(refazer ? 'Venda salva. O número de parcelas mudou: marque de novo as comissões já recebidas.' : 'Venda salva.');
+    gravar(refazer ? 'Venda salva. O número de parcelas mudou: marque de novo as comissões já recebidas.' : id ? 'Venda salva.' : avisoVenda(v));
   },
   gasto: (f, d, id) => {
     if (!exigir(f, 'valor', 'Informe o valor.')) return;

@@ -11,7 +11,7 @@ const hoje = () => Calc.iso(new Date());
 const bancoVazio = () => ({
   versao: 1, inicio: hoje(), configurado: false, exemplo: false, ultimoBackup: null,
   cfg: {
-    base: null, veiculo: '', kmL: 10, preco: 6, odometro: 0, comissaoPct: 5, alimentacaoDia: 35, custoFixoMes: 0, metaMes: 5000, maxVisitas: 8, telaAcesa: true, quandoRecebe: 'quitacao', diaComissao: 0, prazoPadrao: '',
+    base: null, veiculo: '', kmL: 10, preco: 6, odometro: 0, comissaoPct: 5, alimentacaoDia: 35, custoFixoMes: 0, metaMes: 5000, metaVendas: 0, metaVendasDia: 0, metaVendido: 0, maxVisitas: 8, telaAcesa: true, quandoRecebe: 'quitacao', diaComissao: 0, prazoPadrao: '',
     mei: { ativo: true, tipo: 'servicos', valores: { 2026: 86.05 }, limites: {}, outras: {}, declarado: {}, abertura: '', desdeApp: hoje() },
     manutencoes: [
       { id: 'm1', nome: 'Troca de óleo e filtros', custo: 300, intervaloKm: 10000, ultimaKm: 0 },
@@ -78,7 +78,7 @@ function bancoExemplo() {
   let s = 42;
   const al = () => (s = s * 16807 % 2147483647) / 2147483647;
   Object.assign(d, { configurado: true, exemplo: true, inicio: Calc.somaDias(H, -60), ultimoBackup: H });
-  Object.assign(d.cfg, { base: { nome: 'Centro, Campinas', lat: -22.9056, lng: -47.0608 }, veiculo: 'Carro 1.0 flex', kmL: 12, preco: 5.99, odometro: 68400, custoFixoMes: 450, comissaoPct: 10, metaMes: 4500 });
+  Object.assign(d.cfg, { base: { nome: 'Centro, Campinas', lat: -22.9056, lng: -47.0608 }, veiculo: 'Carro 1.0 flex', kmL: 12, preco: 5.99, odometro: 68400, custoFixoMes: 450, comissaoPct: 10, metaMes: 4500, metaVendas: 45, metaVendasDia: 4, metaVendido: 60000 });
   d.cfg.mei.desdeApp = Calc.somaDias(H.slice(0, 7) + '-01', -1);
   d.cfg.manutencoes.forEach((m, i) => { m.ultimaKm = [58900, 41000, 52000, 61500][i]; });
   const L = [

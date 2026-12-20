@@ -28,6 +28,8 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Uso no dia a dia
 
+**Vendas e metas** (no Início e no Lucro): quantas vendas foram feitas hoje, na semana e no mês, e o progresso de até quatro metas: vendas por dia, vendas no mês, total vendido no mês e sobra no mês. Cada meta mostra quanto falta e quanto fazer por dia útil. Ao salvar uma venda, o aviso diz quantas já foram no dia.
+
 O **Início** tem o dia de hoje e um botão para cada função, com a situação atual embaixo do nome. O botão voltar do celular fecha a janela aberta ou volta ao Início.
 
 | Quando | O que fazer |
@@ -95,6 +97,6 @@ O **Início** tem o dia de hoje e um botão para cada função, com a situação
 
 ## Arquivos
 
-- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início.
+- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início. `app/metas.js`: vendas e metas.
 - `testes/index.html`: testes dos cálculos. Abra em `http://localhost:8123/testes/`.
 - Ao mudar arquivos do app, aumente o número em `CACHE` no `app/sw.js`.
