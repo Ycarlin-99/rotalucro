@@ -20,16 +20,16 @@ const bancoVazio = () => ({
       { id: 'm4', nome: 'Alinhamento e balanceamento', custo: 150, intervaloKm: 10000, ultimaKm: 0 }
     ]
   },
-  clientes: [], rotas: [], vendas: [], gastos: [], pracas: [], produtos: [], descartados: []
+  clientes: [], rotas: [], vendas: [], gastos: [], pracas: [], produtos: [], descartados: [], empresas: []
 });
 
 function completar(d) { // aceita backups antigos ou incompletos
   const v = bancoVazio(), r = { ...v, ...d, cfg: { ...v.cfg, ...(d.cfg || {}) } };
-  for (const k of ['clientes', 'rotas', 'vendas', 'gastos', 'pracas', 'produtos', 'descartados']) if (!Array.isArray(r[k])) r[k] = [];
+  for (const k of ['clientes', 'rotas', 'vendas', 'gastos', 'pracas', 'produtos', 'descartados', 'empresas']) if (!Array.isArray(r[k])) r[k] = [];
   r.cfg.mei = { ...v.cfg.mei, ...(d.cfg?.mei || {}) };
   if (!Array.isArray(r.cfg.manutencoes)) r.cfg.manutencoes = v.cfg.manutencoes;
   r.rotas.forEach(x => { x.paradas = Array.isArray(x.paradas) ? x.paradas : []; });
-  r.vendas.forEach(x => { if (!Array.isArray(x.parcelas)) { x.parcelas = Calc.montarParcelas(x, r.cfg); x.comissao = Calc.comissaoDe(x); } }); // vendas de antes do controle de comissões
+  r.vendas.forEach(x => { if (!Array.isArray(x.parcelas)) { x.parcelas = Calc.montarParcelas(x, Calc.regraDaVenda(r, x)); x.comissao = Calc.comissaoDe(x); } }); // vendas de antes do controle de comissões
   return r;
 }
 
@@ -79,6 +79,7 @@ function bancoExemplo() {
   const al = () => (s = s * 16807 % 2147483647) / 2147483647;
   Object.assign(d, { configurado: true, exemplo: true, inicio: Calc.somaDias(H, -60), ultimoBackup: H });
   Object.assign(d.cfg, { base: { nome: 'Centro, Campinas', lat: -22.9056, lng: -47.0608 }, veiculo: 'Carro 1.0 flex', kmL: 12, preco: 5.99, odometro: 68400, custoFixoMes: 450, comissaoPct: 10, metaMes: 4500, metaVendas: 45, metaVendasDia: 4, metaVendido: 60000 });
+  d.empresas = [{ id: 'ex-e0', nome: 'NutriVida Suplementos', pct: 10, meta: 30000, quandoRecebe: '', diaComissao: 0 }, { id: 'ex-e1', nome: 'Farma Sul Distribuidora', pct: 8, meta: 28000, quandoRecebe: 'venda', diaComissao: 10 }];
   d.cfg.mei.desdeApp = Calc.somaDias(H.slice(0, 7) + '-01', -1);
   d.cfg.manutencoes.forEach((m, i) => { m.ultimaKm = [58900, 41000, 52000, 61500][i]; });
   const L = [
@@ -104,8 +105,8 @@ function bancoExemplo() {
       paradas: grupos[g].map((c, i) => ({ clienteId: id('c', c), feito: ini + (i + 1) * 5e6, kmExtra: g === 4 ? [84, 72][i] : kms[g] / grupos[g].length * 0.6 }))
     });
     const vender = (c, canal, rotaId, f) => {
-      const x = { id: novoId(), data: dia, clienteId: id('c', c), rotaId, canal, valor: Math.round(L[c][5] * f), pct, prazo: ['', '28', '30/60'][c % 3] };
-      x.parcelas = Calc.montarParcelas(x, d.cfg);
+      const e = d.empresas[L[c][1] === 'farmacia' ? 1 : 0], x = { id: novoId(), data: dia, clienteId: id('c', c), empresaId: e.id, rotaId, canal, valor: Math.round(L[c][5] * f), pct: e.pct, prazo: ['', '28', '30/60'][c % 3] };
+      x.parcelas = Calc.montarParcelas(x, Calc.regraDaVenda(d, x));
       x.parcelas.forEach(p => { if (p.prev < H && al() < 0.92) p.pago = p.prev; });
       x.comissao = Calc.comissaoDe(x); d.vendas.push(x);
     };

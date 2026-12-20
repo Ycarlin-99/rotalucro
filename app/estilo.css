@@ -74,7 +74,11 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
 body.no-portao .abas { display: none; }
 
-/* Metas */
+/* Metas e empresas */
+.pecas > .peca:last-child:nth-child(odd) { grid-column: span 2; }
+.empresas > li { display: grid; gap: 4px; }
+.empresas .meta { margin: 0 0 8px; }
+.item[disabled] { opacity: 1; cursor: default; }
 .meta { display: grid; gap: 6px; margin-top: 12px; }
 .meta .linha span { font-variant-numeric: tabular-nums; color: var(--tinta2); font-size: .9rem; }
 .progresso i.feita { background: var(--bom); }

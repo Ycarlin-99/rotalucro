@@ -219,7 +219,7 @@ function verCliente(c) {
   ${vs.length ? `<h3>Últimas vendas</h3>${listaVendas(vs.slice(0, 8))}` : ''}
   <div class="grupo"><button class="bt" data-acao="cliente" data-id="${c.id}">Editar cadastro</button><button class="bt perigo" data-acao="apagarCliente" data-id="${c.id}">Excluir</button></div>`);
 }
-const listaVendas = vs => `<ul class="lista">${vs.map(v => `<li><button class="item" data-acao="venda" data-id="${v.id}"><span><strong>${v.clienteId ? h(nomeCliente(v.clienteId)) : 'Sem cliente'}</strong><small>${diaTxt(v.data)} · ${CANAIS[v.canal]} · vendido ${R(v.valor)}</small></span><b>${R(v.comissao)}</b></button></li>`).join('')}</ul>`;
+const listaVendas = vs => `<ul class="lista">${vs.map(v => `<li><button class="item" data-acao="venda" data-id="${v.id}"><span><strong>${v.clienteId ? h(nomeCliente(v.clienteId)) : 'Sem cliente'}</strong><small>${diaTxt(v.data)} · ${v.empresaId ? h(nomeEmpresa(v.empresaId)) + ' · ' : ''}${CANAIS[v.canal]} · vendido ${R(v.valor)}</small></span><b>${R(v.comissao)}</b></button></li>`).join('')}</ul>`;
 const listaGastos = gs => `<ul class="lista">${gs.map(g => `<li><button class="item" data-acao="${g.cat === 'abastecimento' ? 'abastecer' : 'gasto'}" data-id="${g.id}"><span><strong>${g.cat === 'abastecimento' ? 'Abastecimento' : CATS[g.cat]}</strong><small>${diaTxt(g.data)}${g.litros ? ` · ${N(g.litros, 2)} litros` : ''}${g.obs ? ' · ' + h(g.obs) : ''}</small></span><b>${R(g.valor)}</b></button></li>`).join('')}</ul>`;
 function formCliente(c = {}) {
   abrir(c.id ? 'Editar cliente' : 'Novo cliente', form('cliente', c.id, `${inp('nome', 'Nome', c.nome)}${opcoes('tipo', 'Tipo', TIPOS, c.tipo || 'farmacia')}
@@ -233,15 +233,15 @@ function formCliente(c = {}) {
 /* ---------- Vendas e gastos ---------- */
 const btApagar = (lista, id, rot) => (id ? `<button class="bt perigo" data-acao="apagar" data-lista="${lista}" data-id="${id}">${rot}</button>` : '');
 function formVenda(v = {}) {
-  abrir(v.id ? 'Editar venda' : 'Nova venda', form('venda', v.id, `${sel('clienteId', 'Cliente', opsClientes({ '': 'Sem cliente' }), v.clienteId || '')}
-  <div class="duplo">${inp('valor', 'Valor vendido (R$)', campo(v.valor), NUM)}${inp('pct', 'Comissão (%)', campo(v.pct ?? db.cfg.comissaoPct), NUM)}</div>${campoPrazo(v.id ? v.prazo : prazoDe(v.clienteId))}<p class="veredito" data-previa></p>
+  abrir(v.id ? 'Editar venda' : 'Nova venda', form('venda', v.id, `${sel('clienteId', 'Cliente', opsClientes({ '': 'Sem cliente' }), v.clienteId || '')}${campoEmpresa(v)}
+  <div class="duplo">${inp('valor', 'Valor vendido (R$)', campo(v.valor), NUM)}${inp('pct', 'Comissão (%)', campo(v.pct ?? (db.empresas.length ? pctDaEmpresa(empresaPadrao(v.clienteId)) : db.cfg.comissaoPct)), NUM)}</div>${campoPrazo(v.id ? v.prazo : prazoDe(v.clienteId))}<p class="veredito" data-previa></p>
   ${opcoes('canal', 'Como vendeu', CANAIS, v.canal || 'presencial')}${inp('data', 'Data', v.data || hoje(), { tipo: 'date' })}`) + btApagar('vendas', v.id, 'Excluir venda'));
   previaComissao();
 }
 function previaComissao() {
   const f = $('form', corpo), p = f && $('[data-previa]', f);
   if (!p) return;
-  const e = f.elements, ps = Calc.montarParcelas({ valor: num(e.valor.value), pct: num(e.pct.value), prazo: e.prazo.value, data: e.data?.value || hoje() }, db.cfg);
+  const e = f.elements, ps = Calc.montarParcelas({ valor: num(e.valor.value), pct: num(e.pct.value), prazo: e.prazo.value, data: e.data?.value || hoje() }, Calc.regraDaVenda(db, { empresaId: e.empresaId?.value }));
   const datas = [...new Set(ps.map(x => diaTxt(x.prev, { day: 'numeric', month: 'short' })))];
   p.innerHTML = `Comissão: <b>${R(Calc.soma(ps, x => x.valor))}</b><br><small>Previsão de receber: ${datas.join(', ')}</small>`;
 }
@@ -301,6 +301,7 @@ function telaLucro() {
   ${atual ? (mt => [mt.dia, ...mt.lista].filter(Boolean).map(b => barraMeta(b, mt.uteis)).join(''))(Calc.metasDoMes(db, H)) : meta > 0 ? `<div><div class="progresso"><i style="width:${Math.max(0, Math.min(100, x.liquido / meta * 100))}%"></i></div><small>${falta <= 0 ? `Meta de ${R0(meta)} alcançada.` : `Faltam ${R0(falta)} para a meta de ${R0(meta)}${uteis ? `: ${R0(falta / uteis)} por dia útil` : ''}.`}</small></div>` : ''}
   <div class="kpis">${kpi('Comissões', R(x.comissao))}${kpi('Custos', R(x.custo))}${kpi('Total vendido', R0(x.vendido))}${kpi('Vendas feitas', N(vs.length))}${kpi('Km rodados', km(x.km))}${kpi('Custo a cada R$ 1 ganho', x.comissao ? R(x.custo / x.comissao) : 'Sem vendas')}${kpi('Sobra por km', x.km ? R(x.liquido / x.km) : 'Sem rotas')}</div></section>
   ${cartaoComissoes(ini, fim, gs)}
+  ${cartaoEmpresas(ini, fim, atual)}
   <section class="cartao"><h2>Resultado de cada dia</h2>${dias.some(d => d.tem) ? `${graficoDias(dias)}<p class="leitura leve" id="leitura">Toque em um dia para ver os valores. Azul é sobra, vermelho é prejuízo, antes dos custos fixos do veículo e da guia do MEI.</p>
   <details><summary>Ver em tabela</summary><div class="tabela"><table><thead><tr><th>Dia</th><th>Comissão</th><th>Custo</th><th>Sobra</th></tr></thead><tbody>${dias.filter(d => d.tem).map(d => `<tr><td>${diaTxt(d.d, { day: '2-digit', month: '2-digit' })}</td><td>${R(d.com)}</td><td>${R(d.custo)}</td><td>${R(d.liq)}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="leve">Sem lançamentos neste mês.</p>'}</section>
   ${cs.length ? `<section class="cartao"><h2>Para onde vai o dinheiro</h2>${barras(cs.map(([k, v]) => [CATS[k], v]))}<p class="leve">Combustível e manutenção são calculados pelos km rodados.${x.caixa ? ` Pago no mês em postos, oficinas e guias: ${R(x.caixa)}.` : ''}</p></section>` : ''}
@@ -344,7 +345,7 @@ function cartaoComissoes(ini, fim, gastos) {
   <button class="bt forte" data-acao="receber">Comissões a receber: ${R(x.aReceber)}</button></section>`;
 }
 const regraTxt = c => `${c.quandoRecebe === 'venda' ? 'Você recebe pela venda' : 'Você recebe quando o cliente paga'}${c.diaComissao ? `, no dia ${c.diaComissao} do mês seguinte` : c.quandoRecebe === 'venda' ? ', no mesmo dia' : ', no vencimento'}.`;
-const parcelaTxt = x => `${h(x.v.clienteId ? nomeCliente(x.v.clienteId) : 'Sem cliente')}<br><small>Venda de ${diaTxt(x.v.data, { day: 'numeric', month: 'short' })}${x.n > 1 ? ` · parcela ${x.i + 1} de ${x.n}` : ''} · `;
+const parcelaTxt = x => `${h(x.v.clienteId ? nomeCliente(x.v.clienteId) : 'Sem cliente')}<br><small>${x.v.empresaId ? h(nomeEmpresa(x.v.empresaId)) + ' · ' : ''}Venda de ${diaTxt(x.v.data, { day: 'numeric', month: 'short' })}${x.n > 1 ? ` · parcela ${x.i + 1} de ${x.n}` : ''} · `;
 function folhaReceber() {
   const H = hoje(), mes = H.slice(0, 7), l = Calc.listaParcelas(db, H), curta = { day: 'numeric', month: 'short', year: '2-digit' };
   const ab = l.filter(x => x.sit === 'aberta' || x.sit === 'atrasada').sort((a, b) => a.p.prev.localeCompare(b.p.prev)), grupos = new Map();
@@ -456,6 +457,6 @@ function folhaAjustes() {
   abrir('Ajustes', `<p class="veredito">Cada km custa <b>${R(ck.total)}</b>: ${R(ck.combustivel)} de combustível e ${R(ck.manutencao)} de desgaste.</p>
   ${form('ajustes', '', `${camposLocal(c.base, 'Local de saída')}<h3>Veículo</h3>${inp('veiculo', 'Modelo', c.veiculo)}<div class="duplo">${inp('kmL', 'Km por litro', campo(c.kmL), NUM)}${inp('preco', 'Preço do litro (R$)', campo(c.preco), NUM)}${inp('odometro', 'Km do painel', campo(c.odometro), NUM)}${inp('custoFixoMes', 'Fixos por mês (R$)', campo(c.custoFixoMes), NUM)}</div><p class="leve">Fixos: some seguro, IPVA, licenciamento e desvalorização do ano e divida por 12.</p>
   <h3>Vendas</h3><div class="duplo">${inp('comissaoPct', 'Comissão (%)', campo(c.comissaoPct), NUM)}${inp('alimentacaoDia', 'Alimentação por dia (R$)', campo(c.alimentacaoDia), NUM)}${inp('maxVisitas', 'Máximo de visitas por dia', c.maxVisitas, NUM)}</div>${marcar('telaAcesa', 'Manter a tela acesa durante a rota', c.telaAcesa)}`, 'Salvar ajustes')}
-  <h3>Outros ajustes</h3><ul class="lista">${[['metas', 'Metas', [c.metaVendasDia > 0 && pl(c.metaVendasDia, 'venda', 'vendas') + ' por dia', c.metaVendas > 0 && pl(c.metaVendas, 'venda', 'vendas') + ' no mês', c.metaMes > 0 && `sobra de ${R0(c.metaMes)}`].filter(Boolean).join(' · ') || 'Nenhuma definida'], ['regra', 'Quando recebo a comissão', regraTxt(c)], ['mei', 'MEI', c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês` : 'Desligado'], ['oficina', 'Manutenção do carro', 'Óleo, pneus, freios e revisões'], ['pedagios', 'Pedágios', `${db.pracas.length} na lista`], ['produtos', 'Meus produtos', `${db.produtos.length} na lista`], ['dados', 'Cópia de segurança e privacidade', 'Salvar, restaurar ou apagar'], ...(instalado() ? [] : [['comoInstalar', 'Instalar como aplicativo', 'Ícone na tela inicial, em tela cheia']])].map(([a, t, d]) => `<li><button class="item" data-acao="${a}"><span><strong>${t}</strong><small>${d}</small></span><span class="leve">Abrir</span></button></li>`).join('')}</ul>`);
+  <h3>Outros ajustes</h3><ul class="lista">${[['empresas', 'Empresas que represento', db.empresas.length ? db.empresas.map(e => e.nome).join(', ') : 'Nenhuma cadastrada'], ['metas', 'Metas', [c.metaVendasDia > 0 && pl(c.metaVendasDia, 'venda', 'vendas') + ' por dia', c.metaVendas > 0 && pl(c.metaVendas, 'venda', 'vendas') + ' no mês', c.metaMes > 0 && `sobra de ${R0(c.metaMes)}`].filter(Boolean).join(' · ') || 'Nenhuma definida'], ['regra', 'Quando recebo a comissão', regraTxt(c)], ['mei', 'MEI', c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês` : 'Desligado'], ['oficina', 'Manutenção do carro', 'Óleo, pneus, freios e revisões'], ['pedagios', 'Pedágios', `${db.pracas.length} na lista`], ['produtos', 'Meus produtos', `${db.produtos.length} na lista`], ['dados', 'Cópia de segurança e privacidade', 'Salvar, restaurar ou apagar'], ...(instalado() ? [] : [['comoInstalar', 'Instalar como aplicativo', 'Ícone na tela inicial, em tela cheia']])].map(([a, t, d]) => `<li><button class="item" data-acao="${a}"><span><strong>${t}</strong><small>${d}</small></span><span class="leve">Abrir</span></button></li>`).join('')}</ul>`);
   iniciarMapaLocal(corpo);
 }

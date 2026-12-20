@@ -30,6 +30,7 @@ const acoes = {
   ...acoesMei,
   ...acoesInicio,
   ...acoesMetas,
+  ...acoesEmpresas,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
   aba: d => { fechar(); irPara(d.id); UI.sim = null; render(true); },
   exemplo: () => { db = bancoExemplo(); salvar(); irPara('hoje'); render(true); },
@@ -203,7 +204,7 @@ function planilha(mes) {
   const txt = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, n2 = v => (v || 0).toFixed(2).replace('.', ',');
   const no = x => x.data.startsWith(mes), l = [['Data', 'Tipo', 'Descrição', 'Rota', 'Canal', 'Km', 'Valor vendido', 'Comissão', 'Custo', 'Pago à parte (posto, oficina, guia)', 'Comissão recebida'].map(txt).join(';')];
   const ad = (d, t, desc, r, c, ...v) => l.push([d.split('-').reverse().join('/'), txt(t), txt(desc), txt(r), txt(c), ...[...v, 0].slice(0, 6).map(n2)].join(';'));
-  db.vendas.filter(no).forEach(v => ad(v.data, 'Venda', v.clienteId ? nomeCliente(v.clienteId) : '', rota(v.rotaId)?.nome, CANAIS[v.canal], 0, v.valor, v.comissao, 0, 0));
+  db.vendas.filter(no).forEach(v => ad(v.data, 'Venda', [v.clienteId && nomeCliente(v.clienteId), v.empresaId && nomeEmpresa(v.empresaId)].filter(Boolean).join(' · '), rota(v.rotaId)?.nome, CANAIS[v.canal], 0, v.valor, v.comissao, 0, 0));
   db.gastos.filter(no).forEach(g => { const cx = Calc.CAIXA.includes(g.cat); ad(g.data, g.cat === 'abastecimento' ? 'Abastecimento' : CATS[g.cat], g.obs, rota(g.rotaId)?.nome, '', 0, 0, 0, cx ? 0 : g.valor, cx ? g.valor : 0); });
   db.rotas.filter(r => no(r) && r.status !== 'planejada').forEach(r => { const x = Calc.resultadoRota(db, r); ad(r.data, 'Combustível e desgaste', 'Calculado pelos km', r.nome, '', x.km, 0, 0, x.combustivel + x.manutencao, 0); });
   Calc.listaParcelas(db, hoje()).filter(x => x.sit === 'recebida' && x.p.pago.startsWith(mes)).forEach(x => ad(x.p.pago, 'Comissão recebida', `${x.v.clienteId ? nomeCliente(x.v.clienteId) : 'Sem cliente'}, venda de ${x.v.data.split('-').reverse().join('/')}`, '', CANAIS[x.v.canal], 0, 0, 0, 0, 0, x.p.valor));
@@ -227,7 +228,7 @@ function upsert(lista, id, dados) {
 }
 /* Cria ou refaz as parcelas da comissão. Se valor, % e prazo não mudaram, mantém baixas e correções. */
 function aplicarComissao(v, antes) {
-  const novas = Calc.montarParcelas(v, db.cfg), velhas = antes?.parcelas || [];
+  const novas = Calc.montarParcelas(v, Calc.regraDaVenda(db, v)), velhas = antes?.parcelas || [];
   const igual = antes && antes.valor === v.valor && antes.pct === v.pct && Calc.lerPrazo(antes.prazo).join() === Calc.lerPrazo(v.prazo).join();
   if (igual) v.parcelas = antes.data === v.data ? velhas : velhas.map((p, i) => (p.pago || p.perdida ? p : { ...p, prev: novas[i].prev }));
   else v.parcelas = novas.map((p, i) => (velhas.length === novas.length ? { ...p, pago: velhas[i].pago, perdida: velhas[i].perdida } : p));
@@ -238,7 +239,7 @@ const acharParcela = chave => { const k = chave.lastIndexOf(':'), v = db.vendas.
 const rotaDoDia = d => (db.rotas.find(r => r.data === d && r.status === 'andamento') || db.rotas.find(r => r.data === d && r.status === 'concluida'))?.id || null;
 
 const envios = {
-  ...enviosMetas, ...enviosMei,
+  ...enviosMetas, ...enviosEmpresas, ...enviosMei,
   inicio: (f, d) => {
     if (!exigir(f, 'kmL', 'Informe quantos km o carro faz por litro.') || !exigir(f, 'preco', 'Informe o preço do litro.') || !exigir(f, 'comissaoPct', 'Informe a sua comissão.')) return;
     const p = lerLocal(d);
@@ -263,7 +264,8 @@ const envios = {
   venda: (f, d, id) => {
     if (!exigir(f, 'valor', 'Informe o valor vendido.')) return;
     const data = d.data || hoje(), atual = db.vendas.find(v => v.id === id), antes = atual && { ...atual };
-    const v = upsert(db.vendas, id, { clienteId: d.clienteId || null, valor: num(d.valor), pct: num(d.pct), prazo: d.prazo.trim(), canal: d.canal, data, rotaId: d.canal === 'presencial' ? rotaDoDia(data) : null });
+    if (d.empresaId) UI.ultimaEmpresa = d.empresaId;
+    const v = upsert(db.vendas, id, { clienteId: d.clienteId || null, empresaId: d.empresaId ?? atual?.empresaId ?? null, valor: num(d.valor), pct: num(d.pct), prazo: d.prazo.trim(), canal: d.canal, data, rotaId: d.canal === 'presencial' ? rotaDoDia(data) : null });
     const refazer = aplicarComissao(v, antes);
     gravar(refazer ? 'Venda salva. O número de parcelas mudou: marque de novo as comissões já recebidas.' : id ? 'Venda salva.' : avisoVenda(v));
   },
@@ -331,7 +333,7 @@ const envios = {
   },
   regra: (f, d) => {
     Object.assign(db.cfg, { quandoRecebe: d.quandoRecebe, diaComissao: Math.min(31, Math.max(0, Math.round(num(d.diaComissao)))), prazoPadrao: d.prazoPadrao.trim() });
-    db.vendas.forEach(v => v.parcelas.forEach(p => { if (!p.pago && !p.perdida) p.prev = Calc.dataPrevista(v.data, p.dias, db.cfg); }));
+    refazerDatas(() => true);
     salvar(); render(); folhaReceber(); aviso('Regra salva.');
   },
   addParadas: (f, d, id) => {

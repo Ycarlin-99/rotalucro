@@ -214,6 +214,17 @@ const Calc = (() => {
     const d = data(base), prox = iso(new Date(d.getFullYear(), d.getMonth() + 1, 1, 12));
     return prox.slice(0, 8) + String(Math.min(cfg.diaComissao, diasNoMes(prox))).padStart(2, '0');
   }
+  /* Regra de pagamento da comissão: a da empresa da venda, se ela tiver uma própria; senão a geral */
+  function regraDaVenda(db, v) {
+    const e = v.empresaId && (db.empresas || []).find(x => x.id === v.empresaId);
+    return e && e.quandoRecebe ? { quandoRecebe: e.quandoRecebe, diaComissao: e.diaComissao || 0 } : db.cfg;
+  }
+  /* Vendas, valor vendido e comissão de cada empresa no período. "Sem empresa" só aparece se houver venda sem empresa. */
+  function porEmpresa(db, ini, fim) {
+    const l = (db.empresas || []).map(e => ({ id: e.id, nome: e.nome, meta: e.meta || 0, n: 0, vendido: 0, comissao: 0 })), sem = { id: '', nome: 'Sem empresa', meta: 0, n: 0, vendido: 0, comissao: 0 };
+    for (const v of db.vendas) if (v.data >= ini && v.data <= fim) { const g = l.find(x => x.id === v.empresaId) || sem; g.n++; g.vendido += v.valor || 0; g.comissao += v.comissao || 0; }
+    return sem.n ? [...l, sem] : l;
+  }
   function montarParcelas(venda, cfg) {
     const dias = lerPrazo(venda.prazo), total = centavos(venda.valor * venda.pct / 100), cada = Math.floor(total / dias.length * 100 + 1e-6) / 100;
     return dias.map((n, i) => ({ dias: n, prev: dataPrevista(venda.data, n, cfg), valor: i < dias.length - 1 ? cada : centavos(total - cada * (dias.length - 1)), pago: null, perdida: false }));
@@ -330,5 +341,5 @@ const Calc = (() => {
     return { tipo: 'andou', km };
   }
 
-  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes };
+  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes, regraDaVenda, porEmpresa };
 })();

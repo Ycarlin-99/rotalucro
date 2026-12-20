@@ -28,6 +28,8 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Uso no dia a dia
 
+**Empresas que represento** (Início, "Minhas empresas", ou Ajustes): cada empresa tem a sua comissão, quanto vender por mês e, se quiser, a própria regra de pagamento da comissão. Em cada venda escolhe-se a empresa; o app sugere a de costume do cliente e já põe a comissão dela. O Lucro mostra vendas, valor vendido, comissão e meta de cada empresa.
+
 **Vendas e metas** (no Início e no Lucro): quantas vendas foram feitas hoje, na semana e no mês, e o progresso de até quatro metas: vendas por dia, vendas no mês, total vendido no mês e sobra no mês. Cada meta mostra quanto falta e quanto fazer por dia útil. Ao salvar uma venda, o aviso diz quantas já foram no dia.
 
 O **Início** tem o dia de hoje e um botão para cada função, com a situação atual embaixo do nome. O botão voltar do celular fecha a janela aberta ou volta ao Início.
@@ -97,6 +99,6 @@ O **Início** tem o dia de hoje e um botão para cada função, com a situação
 
 ## Arquivos
 
-- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início. `app/metas.js`: vendas e metas.
+- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início. `app/metas.js`: vendas e metas. `app/empresas.js`: empresas representadas.
 - `testes/index.html`: testes dos cálculos. Abra em `http://localhost:8123/testes/`.
 - Ao mudar arquivos do app, aumente o número em `CACHE` no `app/sw.js`.

@@ -125,6 +125,14 @@ t('metas: meta do dia batida', [mt.dia.atual, mt.dia.falta, mt.dia.pct], [2, 0, 
 t('metas: domingo sem venda não cobra a meta do dia', C.metasDoMes(dmt, '2026-12-20').dia, null);
 t('metas: sem metas', C.metasDoMes({ ...dmt, cfg: { ...cfg, mei: dmt.cfg.mei } }, '2026-12-16').lista.length + (C.metasDoMes({ ...dmt, cfg: { ...cfg, mei: dmt.cfg.mei } }, '2026-12-16').dia ? 1 : 0), 0);
 
+// empresas
+const de = { cfg: { quandoRecebe: 'quitacao', diaComissao: 0 }, empresas: [{ id: 'a', nome: 'A', meta: 1000, quandoRecebe: 'venda', diaComissao: 10 }, { id: 'b', nome: 'B', quandoRecebe: '' }],
+  vendas: [{ data: '2026-12-02', valor: 500, comissao: 50, empresaId: 'a' }, { data: '2026-12-03', valor: 300, comissao: 24, empresaId: 'a' }, { data: '2026-12-04', valor: 200, comissao: 20 }, { data: '2026-11-30', valor: 900, comissao: 90, empresaId: 'b' }] };
+t('empresa: regra própria', C.regraDaVenda(de, { empresaId: 'a' }), { quandoRecebe: 'venda', diaComissao: 10 });
+t('empresa: sem regra própria usa a geral', C.regraDaVenda(de, { empresaId: 'b' }), de.cfg);
+t('empresa: comissão cai no dia 10 do mês seguinte', C.montarParcelas({ data: '2026-12-02', valor: 500, pct: 10, prazo: '30' }, C.regraDaVenda(de, { empresaId: 'a' }))[0].prev, '2027-01-10');
+t('por empresa: soma no mês e separa as sem empresa', C.porEmpresa(de, '2026-12-01', '2026-12-31').map(g => [g.nome, g.n, g.vendido, g.comissao]), [['A', 2, 800, 74], ['B', 0, 0, 0], ['Sem empresa', 1, 200, 20]]);
+
 // reposição
 const vd = (...ds) => ds.map(([data, valor = 1000]) => ({ data, valor, comissao: valor * .1 }));
 const q1 = C.previsaoCompra(vd(['2026-09-01'], ['2026-09-26'], ['2026-10-21'], ['2026-11-15'], ['2026-11-16', 200]), 30, '2026-12-09');

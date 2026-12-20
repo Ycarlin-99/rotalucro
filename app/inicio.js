@@ -14,6 +14,7 @@ const ICONES = {
   oficina: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 1 3-2a4 4 0 0 1-5 5L8 18a2 2 0 0 1-3-3z"/>',
   pedagio: '<path d="M5 21V9h5v12M3 21h9M10 12l11-4M7.500 9V6"/>',
   flex: '<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
+  empresa: '<path d="M4 21V7l6-3v17M10 21V9h10v12M3 21h18M13 12h4M13 15h4M13 18h4M6.500 9h1M6.500 12h1M6.500 15h1"/>',
   copia: '<path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/>'
 };
 const icone = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[k]}</svg>`;
@@ -59,6 +60,7 @@ function telaHoje() {
   ${area('Dinheiro', [
     peca('lucro', 'Lucro do mês', liq < 0 ? `Prejuízo de ${R0(-liq)}` : `Sobra de ${R0(liq)}`, 'lucroMes', '', liq < 0),
     peca('comissao', 'Comissões a receber', com.atrasada ? `${R0(com.atrasada)} em atraso` : com.aReceber ? R0(com.aReceber) : 'Nada a receber', 'receber', '', com.atrasada),
+    peca('empresa', 'Minhas empresas', db.empresas.length ? (x => `${R0(x)} vendidos no mês`)(Calc.soma(Calc.porEmpresa(db, mes + '-01', `${mes}-${Calc.diasNoMes(H)}`), g => g.vendido)) : 'Cadastre as que você representa', 'empresas'),
     peca('mei', 'Guia do MEI', !m.ativo ? 'Desligado' : guia ? (guia.venc < H ? 'Guia vencida' : `Vence dia ${+guia.venc.slice(8)}`) : `${N(fat.pct * 100)}% do limite usado`, 'mei', '', guia || fat?.pct >= 0.8),
     peca('economizar', 'Como economizar', 'Dicas e simulador', 'aba', 'economizar')])}
   ${area('Carro e segurança', [
