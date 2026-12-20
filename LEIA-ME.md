@@ -20,6 +20,8 @@ O app está publicado em **https://ycarlin-99.github.io/rotalucro/app/**
 2. Android (Chrome): menu ⋮, "Adicionar à tela inicial". iPhone (Safari): Compartilhar, "Adicionar à Tela de Início".
 3. Ao iniciar o primeiro dia, permita o uso da localização.
 
+O próprio app mostra no Início o cartão "Use como aplicativo" enquanto não estiver instalado. Depois de instalado, um toque longo no ícone abre atalhos para Nova venda, Registrar visita, Novo gasto e Abastecer.
+
 Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho.
 
 A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o endereço em alguns minutos. No celular, a versão nova aparece na segunda abertura. Se o repositório voltar a ser privado no plano gratuito, o endereço sai do ar. Se o endereço mudar, faça um backup antes e restaure no novo.

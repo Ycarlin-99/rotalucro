@@ -402,4 +402,9 @@ document.addEventListener('input', e => {
 
 inicioTela();
 if (rotaAtiva()) ligarGPS();
+{ // atalhos do ícone: index.html?atalho=venda
+  const at = new URLSearchParams(location.search).get('atalho');
+  if (at) history.replaceState(history.state, '', location.pathname);
+  if (db.configurado && ['venda', 'visita', 'gasto', 'abastecer'].includes(at)) acoes[at]({});
+}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) navigator.serviceWorker.register('sw.js').catch(() => {});

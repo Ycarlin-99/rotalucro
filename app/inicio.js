@@ -44,7 +44,7 @@ function telaHoje() {
   const m = db.cfg.mei, guia = m.ativo && Calc.guiasPendentes(db, H)[0], fat = m.ativo && Calc.faturamentoMei(db, anoHoje(), H);
   const serv = db.cfg.odometro > 0 ? db.cfg.manutencoes.filter(x => x.ultimaKm > 0 && Calc.statusManutencao(x, db.cfg.odometro).estado !== 'ok').length : 0;
   const semKm = !db.cfg.odometro || !db.cfg.manutencoes.some(x => x.ultimaKm > 0);
-  return `${ativa ? blocoAtivo(ativa) : cartaoDia()}${primeirosPassos()}
+  return `${ativa ? blocoAtivo(ativa) : cartaoDia()}${cartaoInstalar()}${primeirosPassos()}
   <section class="area"><h2>Registrar</h2><div class="rapidos">${[['venda', 'Venda'], ['visita', 'Visita'], ['gasto', 'Gasto'], ['abastecer', 'Abastecer']].map(([k, n]) => `<button data-acao="${k}">${icone(k)}${n}</button>`).join('')}</div></section>
   ${al.length ? `<details class="cartao" data-atencao ${UI.atencao ? 'open' : ''}><summary>Precisa de atenção (${al.length})</summary><ul class="lista">${al.map(a => `<li class="linha"><span>${a.txt}</span><button class="bt mini" data-acao="${a.acao}" data-id="${h(a.id)}">${a.bt}</button></li>`).join('')}</ul></details>` : ''}
   ${area('Rotas e clientes', [
@@ -67,6 +67,25 @@ function telaHoje() {
     peca('copia', 'Cópia de segurança', db.ultimoBackup && !db.exemplo ? `Última: ${diaTxt(db.ultimoBackup, { day: 'numeric', month: 'short' })}` : 'Nenhuma ainda', 'dados')])}`;
 }
 
+/* ---------- Usar como aplicativo ---------- */
+let pedidoInstalar = null;
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const sistema = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'outro';
+function cartaoInstalar() {
+  if (instalado() || db.cfg.naoInstalar) return '';
+  const so = sistema(), passos = {
+    ios: 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.',
+    android: 'No Chrome, toque no menu <b>⋮</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.',
+    outro: 'No celular, abra este endereço no Chrome (Android) ou no Safari (iPhone) e adicione à tela inicial.'
+  }[so];
+  return `<section class="cartao instalar"><div class="linha"><h2>Use como aplicativo</h2><img src="icone-192.png" alt="" width="44" height="44"></div>
+  <p class="leve">Com o ícone na tela inicial, o RotaLucro abre na hora, em tela cheia e sem internet, como os outros apps.</p>
+  ${pedidoInstalar ? '<button class="bt forte cheio" data-acao="instalar">Instalar o app</button>' : `<p>${passos}</p>`}
+  <button class="bt mini" data-acao="naoInstalar">Agora não</button></section>`;
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!folha.open) render(); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; aviso('App instalado. Agora abra pelo ícone na tela inicial.'); if (!folha.open) render(); });
+
 /* Cada utilidade que antes ficava dentro de Ajustes */
 function folhaOficina() {
   const c = db.cfg;
@@ -86,6 +105,9 @@ const folhaDados = () => abrir('Cópia de segurança', `<p>Seus clientes, vendas
 
 const acoesInicio = {
   oficina: folhaOficina, pedagios: folhaPedagios, flex: folhaFlex, dados: folhaDados,
+  instalar: async () => { const p = pedidoInstalar; if (!p) return; pedidoInstalar = null; p.prompt(); await p.userChoice.catch(() => {}); render(); },
+  naoInstalar: () => { db.cfg.naoInstalar = true; gravar('Tudo bem. Se mudar de ideia, está em Ajustes.'); },
+  comoInstalar: () => { db.cfg.naoInstalar = false; fechar(); irPara('hoje'); salvar(); render(true); },
   lucroMes: () => { UI.mes = hoje().slice(0, 7); irPara('lucro'); render(true); }
 };
 document.addEventListener('toggle', e => { if (e.target.matches?.('[data-atencao]')) UI.atencao = e.target.open; }, true);
