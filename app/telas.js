@@ -88,7 +88,7 @@ function iniciarMapaLocal(raiz) {
     m.setView(p, 16);
   };
   if (!m) return;
-  m.on('click', e => el.marcarPonto({ lat: e.latlng.lat, lng: e.latlng.lng }));
+  m.on('click', e => Date.now() - (m.soltoEm || 0) > 400 && el.marcarPonto({ lat: e.latlng.lat, lng: e.latlng.lng })); // toque duplo para destravar não marca o local
   if (lat.value) el.marcarPonto({ lat: +lat.value, lng: +lng.value });
   else if (db.cfg.base) m.setView(db.cfg.base, 11);
 }

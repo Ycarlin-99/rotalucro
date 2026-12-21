@@ -98,6 +98,7 @@ O **Início** tem o dia de hoje e um botão para cada função, com a situação
 - **GPS em segundo plano:** com a tela apagada ou outro app aberto (Waze, Maps), o celular pausa o GPS de apps web. Ao voltar, o app calcula pelo mapa a distância do trecho perdido. Para o valor exato, informe o km do painel ao encerrar.
 - **Pedágio:** você cadastra cada praça com a tarifa. O app só reconhece as praças cadastradas.
 - **Dados só no aparelho:** limpar os dados do navegador apaga tudo. Faça backup.
+- **Mapas no celular** começam travados, para o dedo rolar a tela por cima deles. Um toque destrava e "Pronto" (ou um toque fora do mapa) trava de novo. Dois dedos e os botões + e − funcionam sempre.
 - **Rotas e endereços** usam serviços públicos gratuitos (OSRM e OpenStreetMap), sem garantia de disponibilidade e indicados para uso individual. Sem eles, o app estima a distância. Eles recebem os locais pesquisados, mas não nomes de clientes, vendas ou gastos.
 - **Valores iniciais** de manutenção e alimentação são estimativas. Troque pelos seus.
 

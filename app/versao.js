@@ -1,7 +1,7 @@
 /* Versão do app. Mantenha igual ao número de CACHE em sw.js: os testes conferem.
    O app compara este número com o publicado. Enquanto estiver atrás, o aviso fica preso no alto, junto do cabeçalho.
    Só troca quando a pessoa toca em Atualizar, para não perder o que está digitando. */
-const VERSAO = 15;
+const VERSAO = 16;
 const Versao = {
   nova: 0, reg: null, ultima: 0, baixando: false,
   mostrar() {

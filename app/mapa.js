@@ -69,12 +69,32 @@ function criarMapa(el) {
   if (!el) return null;
   for (const [e, m] of mapas) if (!e.isConnected) { m.remove(); mapas.delete(e); }
   if (!window.L) { el.innerHTML = '<p class="sem-mapa">O mapa precisa de internet. O restante do app funciona normalmente.</p>'; return null; }
-  const m = L.map(el, { scrollWheelZoom: false }).setView([-15.8, -47.9], 4);
+  const dedo = matchMedia('(any-pointer: coarse)').matches, m = L.map(el, { scrollWheelZoom: false, dragging: !dedo }).setView([-15.8, -47.9], 4);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
   mapas.set(el, m);
+  if (dedo) travaMapa(el, m);
   setTimeout(() => el.isConnected && m.invalidateSize(), 250);
   return m;
 }
+/* No celular o mapa começa travado: o dedo que passa por cima dele rola a tela. Um toque destrava; "Pronto" ou um toque fora trava de novo.
+   Os botões + e − e o gesto com dois dedos funcionam sempre. */
+function travaMapa(el, m) {
+  const capa = document.createElement('button'), pronto = document.createElement('button');
+  capa.type = pronto.type = 'button';
+  capa.className = 'mapa-capa'; capa.innerHTML = '<span>Toque para mexer no mapa</span>';
+  pronto.className = 'mapa-pronto'; pronto.textContent = 'Pronto';
+  m.travar = sim => {
+    m.travado = sim; capa.hidden = !sim; pronto.hidden = sim;
+    el.classList.toggle('solto', !sim);
+    if (sim) m.dragging.disable(); else { m.dragging.enable(); m.soltoEm = Date.now(); }
+  };
+  L.DomEvent.on(capa, 'click', e => { L.DomEvent.stop(e); m.travar(false); });
+  L.DomEvent.disableClickPropagation(pronto);
+  L.DomEvent.on(pronto, 'click', () => m.travar(true));
+  el.append(capa, pronto);
+  m.travar(true);
+}
+document.addEventListener('pointerdown', e => { for (const [el, m] of mapas) if (m.travado === false && !el.contains(e.target)) m.travar(true); });
 const pino = (txt, classe = '') => L.divIcon({ className: '', html: `<span class="pino ${classe}">${h(txt)}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
 
 function mapaRota(el, r) {
