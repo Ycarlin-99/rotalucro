@@ -29,12 +29,13 @@ const bancoVazio = () => ({
       { id: 'm4', nome: 'Alinhamento e balanceamento', custo: 150, intervaloKm: 10000, ultimaKm: 0 }
     ]
   },
-  clientes: [], rotas: [], vendas: [], gastos: [], pracas: [], produtos: [], descartados: [], empresas: []
+  clientes: [], rotas: [], vendas: [], gastos: [], pracas: [], produtos: [], descartados: [], empresas: [], meses: {}
 });
 
 function completar(d) { // aceita backups antigos ou incompletos
   const v = bancoVazio(), r = { ...v, ...d, cfg: { ...v.cfg, ...(d.cfg || {}) } };
   for (const k of ['clientes', 'rotas', 'vendas', 'gastos', 'pracas', 'produtos', 'descartados', 'empresas']) if (!Array.isArray(r[k])) r[k] = [];
+  if (!r.meses || typeof r.meses !== 'object' || Array.isArray(r.meses)) r.meses = {};
   r.cfg.mei = { ...v.cfg.mei, ...(d.cfg?.mei || {}) };
   if (!Array.isArray(r.cfg.manutencoes)) r.cfg.manutencoes = v.cfg.manutencoes;
   r.rotas.forEach(x => { x.paradas = Array.isArray(x.paradas) ? x.paradas : []; });
@@ -50,6 +51,7 @@ catch (e) { // dados ilegíveis: guarda uma cópia antes de começar do zero
 }
 
 function salvar() {
+  if (db.configurado) { const m = hoje().slice(0, 7); (db.meses[m] ||= {}).metas = Calc.metasEmUso(db); } // mudar a meta depois não reescreve os meses passados
   try { localStorage.setItem(CHAVE, JSON.stringify(db)); return true; }
   catch (e) { aviso('Sem espaço para salvar no aparelho. Faça um backup em Ajustes.'); return false; }
 }

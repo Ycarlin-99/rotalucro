@@ -330,6 +330,24 @@ const Calc = (() => {
     return { conta, lista, uteis, dia: c.metaVendasDia > 0 && (data(hoje).getDay() % 6 || conta.hoje) ? meta('dia', 'Vendas hoje', conta.hoje, c.metaVendasDia, 'n') : null };
   }
 
+  /* ---------- Mês a mês: lucro, km e metas batidas. db.meses[mes] guarda o que foi digitado e as metas que valiam no mês ---------- */
+  const metasEmUso = db => ({ vendas: db.cfg.metaVendas || 0, vendido: db.cfg.metaVendido || 0, sobra: db.cfg.metaMes || 0, empresas: Object.fromEntries((db.empresas || []).filter(e => e.meta > 0).map(e => [e.id, e.meta])) });
+  function resumoMes(db, mes, hoje, soCalculo) {
+    const ini = mes + '-01', fim = `${mes}-${diasNoMes(ini)}`, g = db.meses?.[mes] || {}, d = soCalculo ? {} : g, alvo = g.metas || metasEmUso(db);
+    const no = x => x.data >= ini && x.data <= fim, vendas = db.vendas.filter(no);
+    const tem = !!(vendas.length || db.gastos.some(no) || db.rotas.some(r => no(r) && r.status !== 'planejada')), x = resultadoPeriodo(db, ini, fim, hoje);
+    const lucro = d.lucro ?? (tem ? x.liquido : null), km = d.km ?? (tem ? x.km : null), lista = [];
+    const meta = (nome, atual, v, tipo) => { if (v > 0 && atual != null) lista.push({ nome, atual, alvo: v, tipo, ok: atual >= v }); };
+    if (tem) {
+      meta('Vendas no mês', vendas.length, alvo.vendas, 'n');
+      meta('Vendido no mês', x.vendido, alvo.vendido, 'r');
+    }
+    meta('Sobra no mês', lucro, alvo.sobra, 'r');
+    if (tem) for (const e of porEmpresa(db, ini, fim)) meta(e.nome, e.vendido, alvo.empresas?.[e.id], 'r');
+    const digitou = d.batidas != null;
+    return { mes, tem, lucro, km, lista, batidas: digitou ? d.batidas : lista.length ? lista.filter(m => m.ok).length : null, total: digitou ? d.total ?? null : lista.length, digitado: { lucro: d.lucro != null, km: d.km != null, metas: digitou } };
+  }
+
   /* ---------- GPS: decide se um ponto novo conta como deslocamento ---------- */
   function avaliarPonto(ultimo, p) {
     if (p.acc > 60) return { tipo: 'ignorar' };
@@ -341,5 +359,5 @@ const Calc = (() => {
     return { tipo: 'andou', km };
   }
 
-  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes, regraDaVenda, porEmpresa };
+  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes, metasEmUso, resumoMes, regraDaVenda, porEmpresa };
 })();

@@ -149,6 +149,16 @@ t('adiamento vence', C.previsaoCompra(r20, 30, '2026-11-17', '2026-11-10', '2026
 t('sem adiamento (null)', C.previsaoCompra(r20, 30, '2026-11-10', null, null).estado, 'passou');
 t('sem compras', C.previsaoCompra([], 30, '2026-12-01'), null);
 
+// mês a mês
+const dme = { ...dmt, empresas: [{ id: 'e1', nome: 'E1', meta: 900 }], vendas: dmt.vendas.map(v => ({ ...v, empresaId: 'e1' })), meses: { '2026-11': { metas: { vendas: 1, vendido: 5000, sobra: 0, empresas: { e1: 900 } } } } };
+const me1 = C.resumoMes(dme, '2026-11', '2026-12-16'), me2 = C.resumoMes(dme, '2026-12', '2026-12-16');
+t('mês: passado usa as metas que valiam nele', [me1.batidas, me1.total], [2, 3]);
+t('mês: atual usa as metas em uso', [me2.batidas, me2.total], [1, 3]);
+t('mês: sem lançamentos fica sem dados', [C.resumoMes(dme, '2026-10', '2026-12-16').lucro, C.resumoMes(dme, '2026-10', '2026-12-16').km], [null, null]);
+const me3 = C.resumoMes({ ...dme, meses: { '2026-10': { lucro: -50, km: 0, batidas: 2, total: 3 } } }, '2026-10', '2026-12-16');
+t('mês: vale o digitado, inclusive zero e prejuízo', [me3.lucro, me3.km, me3.batidas, me3.total], [-50, 0, 2, 3]);
+t('mês: lucro digitado conta na meta de sobra', C.resumoMes({ ...dme, cfg: { ...dme.cfg, metaMes: 100 }, meses: { '2026-10': { lucro: 150 } } }, '2026-10', '2026-12-16').batidas, 1);
+
 // GPS
 const p0 = { lat: -22, lng: -47, acc: 10, t: 0 };
 t('GPS: primeiro ponto', C.avaliarPonto(null, p0).tipo, 'primeiro');

@@ -30,6 +30,7 @@ const acoes = {
   ...acoesMei,
   ...acoesInicio,
   ...acoesMetas,
+  ...acoesMeses,
   ...acoesEmpresas,
   ...acoesBancos,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
@@ -239,7 +240,7 @@ const acharParcela = chave => { const k = chave.lastIndexOf(':'), v = db.vendas.
 const rotaDoDia = d => (db.rotas.find(r => r.data === d && r.status === 'andamento') || db.rotas.find(r => r.data === d && r.status === 'concluida'))?.id || null;
 
 const envios = {
-  ...enviosMetas, ...enviosEmpresas, ...enviosMei,
+  ...enviosMetas, ...enviosMeses, ...enviosEmpresas, ...enviosMei,
   inicio: (f, d) => {
     if (!exigir(f, 'kmL', 'Informe quantos km o carro faz por litro.') || !exigir(f, 'preco', 'Informe o preço do litro.') || !exigir(f, 'comissaoPct', 'Informe a sua comissão.')) return;
     const p = lerLocal(d);

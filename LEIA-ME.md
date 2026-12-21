@@ -28,6 +28,8 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Uso no dia a dia
 
+**Mês a mês** (no Início e no Lucro): lucro, metas batidas e km do mês ao lado do mês anterior. O app calcula sozinho; em "Colocar meus números" dá para digitar os valores de um mês que não foi lançado no app. As metas de cada mês ficam guardadas: mudar a meta não altera os meses passados.
+
 **Teste ou real** (no Início e em Ajustes): o app tem dois bancos separados no aparelho. "Dados reais" guarda as informações de verdade; "Banco de teste" vem com dados fictícios para experimentar. No teste, o cabeçalho fica amarelo. A cópia de segurança salva o banco em uso, e uma cópia de teste não entra nos dados reais.
 
 **Empresas que represento** (Início, "Minhas empresas", ou Ajustes): cada empresa tem a sua comissão, quanto vender por mês e, se quiser, a própria regra de pagamento da comissão. Em cada venda escolhe-se a empresa; o app sugere a de costume do cliente e já põe a comissão dela. O Lucro mostra vendas, valor vendido, comissão e meta de cada empresa.
@@ -101,6 +103,6 @@ O **Início** tem o dia de hoje e um botão para cada função, com a situação
 
 ## Arquivos
 
-- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início. `app/metas.js`: vendas e metas. `app/bancos.js`: troca entre os dados reais e o banco de teste. `app/empresas.js`: empresas representadas.
+- `app/calc.js`: cálculos. `app/dados.js`: armazenamento. `app/mapa.js`: mapa, rotas e GPS. `app/telas.js`: telas. `app/acoes.js`: botões e formulários. `app/indicacoes.js`: busca de novos clientes. `app/reposicao.js`: previsão de reposição. `app/mei.js`: guia e limite do MEI. `app/inicio.js`: tela Início. `app/metas.js`: vendas e metas. `app/meses.js`: comparação com o mês anterior. `app/bancos.js`: troca entre os dados reais e o banco de teste. `app/empresas.js`: empresas representadas.
 - `testes/index.html`: testes dos cálculos. Abra em `http://localhost:8123/testes/`.
 - Ao mudar arquivos do app, aumente o número em `CACHE` no `app/sw.js`.

@@ -74,6 +74,14 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
 body.no-portao .abas { display: none; }
 
+/* Mês a mês */
+.meses table { font-size: .95rem; table-layout: fixed; }
+.meses th, .meses td { white-space: normal; vertical-align: top; }
+.meses thead th { color: var(--tinta2); }
+.meses tbody th { font-weight: 400; }
+.meses td:last-child, .meses th:last-child { background: var(--papel2); }
+.meses td small, .meses th small { display: block; font-weight: 400; }
+
 /* Banco de teste: cabeçalho amarelo, para nunca confundir com os dados reais */
 body.banco-teste .topo { background: var(--faixa); color: #14211e; }
 body.banco-teste .topo .bt-topo { color: #14211e; border-color: #14211e; }
@@ -133,6 +141,7 @@ details.cartao { display: block; padding-block: 6px; }
 .menos { color: var(--ruim); }
 .etq { display: inline-block; padding: 2px 9px; border-radius: 99px; background: var(--papel2); border: 1px solid var(--linha); font-size: .78rem; white-space: nowrap; }
 .etq.atencao { background: var(--atencao-f); color: var(--atencao); border-color: transparent; }
+.etq.bom { color: var(--bom); border-color: currentColor; }
 
 .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .semana button { min-height: 62px; padding: 5px 0; border: 1px solid var(--linha); border-radius: 11px; background: var(--papel); cursor: pointer; display: grid; justify-items: center; align-content: center; font-size: .75rem; color: var(--tinta2); }

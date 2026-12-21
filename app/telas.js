@@ -300,6 +300,7 @@ function telaLucro() {
   <section class="cartao"><div class="heroi"><span class="leve">${x.liquido < 0 ? 'Prejuízo' : 'Sobrou'}${atual ? ' até hoje' : ' no mês'}</span><b class="${x.liquido < 0 ? 'menos' : ''}">${R(x.liquido)}</b></div>
   ${atual ? (mt => [mt.dia, ...mt.lista].filter(Boolean).map(b => barraMeta(b, mt.uteis)).join(''))(Calc.metasDoMes(db, H)) : meta > 0 ? `<div><div class="progresso"><i style="width:${Math.max(0, Math.min(100, x.liquido / meta * 100))}%"></i></div><small>${falta <= 0 ? `Meta de ${R0(meta)} alcançada.` : `Faltam ${R0(falta)} para a meta de ${R0(meta)}${uteis ? `: ${R0(falta / uteis)} por dia útil` : ''}.`}</small></div>` : ''}
   <div class="kpis">${kpi('Comissões', R(x.comissao))}${kpi('Custos', R(x.custo))}${kpi('Total vendido', R0(x.vendido))}${kpi('Vendas feitas', N(vs.length))}${kpi('Km rodados', km(x.km))}${kpi('Custo a cada R$ 1 ganho', x.comissao ? R(x.custo / x.comissao) : 'Sem vendas')}${kpi('Sobra por km', x.km ? R(x.liquido / x.km) : 'Sem rotas')}</div></section>
+  ${UI.mes <= H.slice(0, 7) ? cartaoMeses(UI.mes) : ''}
   ${cartaoComissoes(ini, fim, gs)}
   ${cartaoEmpresas(ini, fim, atual)}
   <section class="cartao"><h2>Resultado de cada dia</h2>${dias.some(d => d.tem) ? `${graficoDias(dias)}<p class="leitura leve" id="leitura">Toque em um dia para ver os valores. Azul é sobra, vermelho é prejuízo, antes dos custos fixos do veículo e da guia do MEI.</p>
