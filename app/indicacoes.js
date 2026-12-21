@@ -125,7 +125,7 @@ function abrirIndicacoes(origem) {
     <section class="bloco"><h3>Conferir no Google Maps</h3><p class="leve">O mapa gratuito não tem todas as lojas, principalmente em cidades pequenas. Vale olhar aqui também.</p><div class="grupo" id="ind-google"></div></section>`);
   const m = IND.mapa = criarMapa($('#ind-mapa'));
   if (m) {
-    if (geom.length > 1) L.polyline(geom, { color: '#1d6f5f', weight: 5, opacity: 0.8 }).addTo(m); else L.marker(geom[0], { icon: pino('●', 'base'), alt: 'Você está aqui' }).addTo(m);
+    if (geom.length > 1) L.polyline(geom, { color: '#2a5a9b', weight: 5, opacity: 0.8 }).addTo(m); else L.marker(geom[0], { icon: pino('●', 'base'), alt: 'Você está aqui' }).addTo(m);
     r?.paradas.forEach((p, i) => { const c = cliente(p.clienteId); if (c?.lat != null) L.marker([c.lat, c.lng], { icon: pino(i + 1), alt: c.nome }).addTo(m); });
     IND.camada = L.layerGroup().addTo(m);
     if (geom.length > 1) m.fitBounds(geom, { padding: [20, 20] }); else m.setView(geom[0], 14);

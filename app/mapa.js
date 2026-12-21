@@ -81,7 +81,7 @@ function mapaRota(el, r) {
   const m = criarMapa(el);
   if (!m) return;
   const pts = [], b = db.cfg.base;
-  if (r.geom?.length > 1) L.polyline(r.geom, { color: '#1d6f5f', weight: 5, opacity: 0.9, dashArray: r.estimado ? '8 8' : null }).addTo(m);
+  if (r.geom?.length > 1) L.polyline(r.geom, { color: '#2a5a9b', weight: 5, opacity: 0.9, dashArray: r.estimado ? '8 8' : null }).addTo(m);
   if (r.trilha?.length > 1) L.polyline(r.trilha, { color: '#d9541e', weight: 4 }).addTo(m);
   if (b) { pts.push([b.lat, b.lng]); L.marker([b.lat, b.lng], { icon: pino('⌂', 'base'), alt: 'Local de saída' }).addTo(m); }
   r.paradas.forEach((p, i) => {

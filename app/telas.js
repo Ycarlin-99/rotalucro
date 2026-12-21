@@ -276,7 +276,7 @@ function verRota(r) {
   abrir(r.nome, `<p class="leve">${diaTxt(r.data, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
   <div class="heroi"><span class="leve">${x.liquido < 0 ? 'Prejuízo do dia' : 'Sobra do dia'}</span><b class="${x.liquido < 0 ? 'menos' : ''}">${R(x.liquido)}</b></div>
   <div class="kpis">${kpi('Comissão', R(x.comissao))}${kpi('Custo total', R(x.custo))}${kpi('Km rodados', km(x.km))}${kpi('Combustível', R(x.combustivel))}${kpi('Desgaste do carro', R(x.manutencao))}${kpi('Sobra por hora', x.porHora == null ? 'Sem horário' : R(x.porHora))}</div>
-  ${r.geom?.length || r.trilha?.length ? `<div class="mapa" data-mapa-folha></div>${r.trilha?.length ? '<small>Verde: planejado. Laranja: caminho feito pelo GPS.</small>' : ''}` : ''}
+  ${r.geom?.length || r.trilha?.length ? `<div class="mapa" data-mapa-folha></div>${r.trilha?.length ? '<small>Azul: planejado. Laranja: caminho feito pelo GPS.</small>' : ''}` : ''}
   ${r.paradas.length ? listaParadas(r) : ''}${vs.length ? `<h3>Vendas</h3>${listaVendas(vs)}` : ''}${gs.length ? `<h3>Gastos</h3>${listaGastos(gs)}` : ''}
   ${r.geom?.length > 1 || r.trilha?.length > 1 ? `<button class="bt cheio" data-acao="indicar" data-id="${r.id}">Novos clientes neste caminho</button>` : ''}
   <div class="grupo"><button class="bt" data-acao="encerrar" data-id="${r.id}">${r.status === 'andamento' ? 'Encerrar dia' : 'Corrigir valores'}</button><button class="bt" data-acao="repetir" data-id="${r.id}">Repetir em outro dia</button><button class="bt perigo" data-acao="apagarRota" data-id="${r.id}">Excluir</button></div>`);

@@ -24,7 +24,7 @@ O RotaLucro é só para celular (Android e iPhone). No computador, o endereço m
 
 Quem tiver o endereço abre o app, mas não vê seus dados: eles ficam no seu aparelho.
 
-A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o endereço em alguns minutos. No celular, a versão nova aparece na segunda abertura. Se o repositório voltar a ser privado no plano gratuito, o endereço sai do ar. Se o endereço mudar, faça um backup antes e restaure no novo.
+A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o endereço em alguns minutos. No celular, a versão nova é baixada sozinha e o app mostra "Nova versão disponível" com o botão **Atualizar**. Quem não tocar recebe a versão nova na próxima vez que fechar e abrir o app. Se o repositório voltar a ser privado no plano gratuito, o endereço sai do ar. Se o endereço mudar, faça um backup antes e restaure no novo.
 
 ## Uso no dia a dia
 

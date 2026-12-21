@@ -31,6 +31,7 @@ const acoes = {
   ...acoesInicio,
   ...acoesMetas,
   ...acoesMeses,
+  atualizarApp: () => { if (salvar()) recarregar(); },
   ...acoesEmpresas,
   ...acoesBancos,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
@@ -411,4 +412,18 @@ if (rotaAtiva() && !portao()) ligarGPS();
   if (at) history.replaceState(history.state, '', location.pathname);
   if (db.configurado && !portao() && ['venda', 'visita', 'gasto', 'abastecer'].includes(at)) acoes[at]({});
 }
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Versão nova: o celular baixa tudo sozinho e, quando está pronta, o aviso aparece no alto. Só troca quando a pessoa toca, para não perder o que está digitando. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) {
+  const sw = navigator.serviceWorker;
+  let tinha = !!sw.controller, ultima = Date.now(); // sem versão anterior é a primeira instalação: não há o que avisar
+  sw.addEventListener('controllerchange', () => {
+    if (!tinha) { tinha = true; return; }
+    const n = $('#nova-versao');
+    n.innerHTML = '<p><b>Nova versão disponível</b><br>Seus dados continuam salvos.</p><button class="bt forte" data-acao="atualizarApp">Atualizar</button>';
+    n.hidden = false;
+  });
+  sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => { // app que fica aberto por dias também procura versão nova
+    if (document.visibilityState !== 'visible' || Date.now() - ultima < 36e5) return;
+    ultima = Date.now(); reg.update().catch(() => {});
+  })).catch(() => {});
+}
