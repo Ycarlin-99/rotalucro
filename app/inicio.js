@@ -15,6 +15,7 @@ const ICONES = {
   pedagio: '<path d="M5 21V9h5v12M3 21h9M10 12l11-4M7.500 9V6"/>',
   flex: '<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
   empresa: '<path d="M4 21V7l6-3v17M10 21V9h10v12M3 21h18M13 12h4M13 15h4M13 18h4M6.500 9h1M6.500 12h1M6.500 15h1"/>',
+  banco: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/>',
   copia: '<path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/>'
 };
 const icone = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[k]}</svg>`;
@@ -67,7 +68,8 @@ function telaHoje() {
     peca('oficina', 'Manutenção', serv ? pl(serv, 'serviço perto do prazo', 'serviços perto do prazo') : semKm ? 'Informe os km' : 'Em dia', 'oficina', '', serv),
     peca('pedagio', 'Pedágios', db.pracas.length ? pl(db.pracas.length, 'cadastrado', 'cadastrados') : 'Nenhum cadastrado', 'pedagios'),
     peca('flex', 'Etanol ou gasolina', 'Veja qual compensa', 'flex'),
-    peca('copia', 'Cópia de segurança', db.ultimoBackup && !db.exemplo ? `Última: ${diaTxt(db.ultimoBackup, { day: 'numeric', month: 'short' })}` : 'Nenhuma ainda', 'dados')])}`;
+    peca('copia', 'Cópia de segurança', db.ultimoBackup && !db.exemplo ? `Última: ${diaTxt(db.ultimoBackup, { day: 'numeric', month: 'short' })}` : 'Nenhuma ainda', 'dados'),
+    peca('banco', 'Teste ou real', `Em uso: ${NOME_BANCO[banco].toLowerCase()}`, 'bancos', '', emTeste())])}`;
 }
 
 /* ---------- Usar como aplicativo ---------- */
@@ -101,11 +103,11 @@ function portao() {
   return '';
 }
 function telaPortao(tipo) {
-  const temDados = db.configurado && !db.exemplo;
+  const temDados = !!lerBanco('real')?.configurado, bkp = emTeste() ? '<button class="bt forte" data-acao="trocarBanco" data-id="real">Ir para os dados reais</button>' : '<button class="bt forte" data-acao="backup">Fazer cópia dos dados</button>';
   if (tipo === 'computador') return `<section class="portao"><img src="icone-192.png" alt="" width="72" height="72"><h2>O RotaLucro é um aplicativo de celular</h2>
     <p>Aponte a câmera do celular para o código e toque no link que aparecer. Funciona em Android e iPhone.</p>
     <img class="qr" src="qr.svg" alt="Código QR com o endereço do aplicativo" width="220" height="220"><p class="leve">Ou digite no navegador do celular:<br><b>${ENDERECO.replace('https://', '')}</b></p>
-    ${temDados ? '<p class="veredito atencao">Há dados seus salvos neste computador. Faça uma cópia e restaure no celular, em Início, "Cópia de segurança".</p><button class="bt forte" data-acao="backup">Fazer cópia dos dados</button>' : ''}</section>`;
+    ${temDados ? '<p class="veredito atencao">Há dados seus salvos neste computador. Faça uma cópia e restaure no celular, em Início, "Cópia de segurança".</p>' + bkp : ''}</section>`;
   const so = sistema();
   const passos = navegadorDeApp() ? '<li>Este link abriu dentro de outro aplicativo. Toque nos <b>três pontos</b> e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</li>'
     : so === 'ios' ? '<li>Toque em <b>Compartilhar</b>: o quadrado com a seta para cima, embaixo no Safari ou no alto no Chrome.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra o RotaLucro pelo ícone novo.</li>'
@@ -114,7 +116,7 @@ function telaPortao(tipo) {
     ${UI.instalouAgora ? '<h2>Pronto, está instalado</h2><p>Feche o navegador e abra o RotaLucro pelo ícone na tela inicial.</p>' : `<h2>Instale o RotaLucro no celular</h2>
     <p>Ele funciona como aplicativo: abre pelo ícone, em tela cheia e sem internet.</p>
     ${pedidoInstalar ? '<button class="bt faixa cheio" data-acao="instalar">Instalar o app</button>' : `<ol class="passos-instalar">${passos}</ol>`}
-    ${so === 'ios' && temDados ? '<p class="veredito atencao">No iPhone, o app instalado não vê os dados deste navegador. Faça uma cópia antes e restaure no app.</p><button class="bt" data-acao="backup">Fazer cópia dos dados</button>' : ''}`}
+    ${so === 'ios' && temDados ? '<p class="veredito atencao">No iPhone, o app instalado não vê os dados deste navegador. Faça uma cópia antes e restaure no app.</p>' + bkp : ''}`}
     <button class="bt-link" data-acao="semInstalar">Continuar sem instalar</button></section>`;
 }
 
@@ -130,10 +132,10 @@ function folhaOficina() {
 }
 const folhaPedagios = () => abrir('Pedágios', `<p class="leve">Cadastre cada praça uma vez. O valor entra sozinho nas rotas que passam por ela.</p>${db.pracas.length ? `<ul class="lista">${db.pracas.map(p => `<li><button class="item" data-acao="praca" data-id="${p.id}"><span><strong>${h(p.nome)}</strong><small>${p.sentido === 'um' ? 'Cobra em um sentido' : 'Cobra na ida e na volta'}</small></span><b>${R(p.valor)}</b></button></li>`).join('')}</ul>` : ''}<button class="bt forte" data-acao="praca">Adicionar pedágio</button>`);
 const folhaFlex = () => abrir('Etanol ou gasolina?', `<form data-form="flex" novalidate><div class="duplo">${inp('pe', 'Etanol (R$/litro)', '', NUM)}${inp('pg', 'Gasolina (R$/litro)', campo(db.cfg.preco), NUM)}${inp('ke', 'Km/l com etanol', campo(Math.round(db.cfg.kmL * 7) / 10), NUM)}${inp('kg', 'Km/l com gasolina', campo(db.cfg.kmL), NUM)}</div><p class="veredito" id="flex-res">Informe o preço do etanol para comparar.</p></form>`);
-const folhaDados = () => abrir('Cópia de segurança', `<p>Seus clientes, vendas e rotas ficam só neste aparelho. Se ele quebrar ou for trocado, só a cópia recupera tudo.</p>
+const folhaDados = () => abrir('Cópia de segurança', `${emTeste() ? '<p class="veredito atencao">Você está no banco de teste. Para salvar as informações de verdade, vá antes para os dados reais.</p><button class="bt" data-acao="trocarBanco" data-id="real">Ir para os dados reais</button>' : ''}<p>Seus clientes, vendas e rotas ficam só neste aparelho. Se ele quebrar ou for trocado, só a cópia recupera tudo.</p>
   <button class="bt forte" data-acao="backup">Fazer cópia agora</button><button class="bt" data-acao="importar">Restaurar uma cópia</button>
   <p class="leve">${db.ultimoBackup && !db.exemplo ? `Última cópia: ${diaTxt(db.ultimoBackup)}. ` : ''}Guarde o arquivo fora do celular, no e-mail ou no Google Drive.</p>
-  <details><summary>Privacidade e apagar dados</summary><p class="leve">Para calcular rotas e buscar endereços, os locais são enviados aos serviços OpenStreetMap e OSRM. A busca de novos clientes envia só a região, sem a posição exata.</p><button class="bt perigo cheio" style="margin-top:12px" data-acao="apagarTudo">Apagar tudo deste aparelho</button></details>`);
+  <details><summary>Privacidade e apagar dados</summary><p class="leve">Para calcular rotas e buscar endereços, os locais são enviados aos serviços OpenStreetMap e OSRM. A busca de novos clientes envia só a região, sem a posição exata.</p><button class="bt perigo cheio" style="margin-top:12px" data-acao="apagarTudo">${emTeste() ? 'Recomeçar o teste' : 'Apagar todos os dados reais'}</button></details>`);
 
 const acoesInicio = {
   oficina: folhaOficina, pedagios: folhaPedagios, flex: folhaFlex, dados: folhaDados,

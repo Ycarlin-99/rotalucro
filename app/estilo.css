@@ -74,6 +74,11 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
 body.no-portao .abas { display: none; }
 
+/* Banco de teste: cabeçalho amarelo, para nunca confundir com os dados reais */
+body.banco-teste .topo { background: var(--faixa); color: #14211e; }
+body.banco-teste .topo .bt-topo { color: #14211e; border-color: #14211e; }
+.banco.em-uso { border: 2px solid var(--marca); }
+
 /* Metas e empresas */
 .pecas > .peca:last-child:nth-child(odd) { grid-column: span 2; }
 .empresas > li { display: grid; gap: 4px; }

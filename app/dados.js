@@ -1,5 +1,14 @@
 /* Armazenamento no próprio aparelho + formatação */
-const CHAVE = 'rotalucro';
+const BANCOS = { real: 'rotalucro', teste: 'rotalucro-teste' }, CHAVE_BANCO = 'rotalucro-banco';
+/* Até a versão 10 o exemplo ocupava o lugar dos dados reais: passa para o banco de teste. */
+try {
+  const txt = localStorage.getItem(BANCOS.real);
+  if (txt && JSON.parse(txt)?.exemplo) {
+    if (!localStorage.getItem(BANCOS.teste)) localStorage.setItem(BANCOS.teste, txt);
+    localStorage.removeItem(BANCOS.real); localStorage.setItem(CHAVE_BANCO, 'teste');
+  }
+} catch (e) { /* dados ilegíveis são tratados na leitura, abaixo */ }
+const banco = localStorage.getItem(CHAVE_BANCO) === 'teste' ? 'teste' : 'real', CHAVE = BANCOS[banco];
 const TIPOS = { farmacia: 'Farmácia', natural: 'Produtos naturais', mercado: 'Mercado', outro: 'Outro' };
 const CANAIS = { presencial: 'Presencial', whatsapp: 'WhatsApp', telefone: 'Telefone', online: 'Online' };
 const CATS = { combustivel: 'Combustível', manutencao: 'Manutenção', pedagio: 'Pedágio', alimentacao: 'Alimentação', hospedagem: 'Hospedagem', estacionamento: 'Estacionamento', outros: 'Outros', fixos: 'Fixos do veículo', impostos: 'Guia do MEI', das: 'Guia do MEI' };
@@ -118,3 +127,5 @@ function bancoExemplo() {
   }
   return d;
 }
+
+if (banco === 'teste' && !db.configurado) { db = bancoExemplo(); salvar(); } // primeira vez no teste: já abre preenchido

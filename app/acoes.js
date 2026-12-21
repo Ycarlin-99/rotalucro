@@ -31,11 +31,10 @@ const acoes = {
   ...acoesInicio,
   ...acoesMetas,
   ...acoesEmpresas,
+  ...acoesBancos,
   fechar, ajustes: folhaAjustes, produtos: folhaProdutos,
   aba: d => { fechar(); irPara(d.id); UI.sim = null; render(true); },
-  exemplo: () => { db = bancoExemplo(); salvar(); irPara('hoje'); render(true); },
-  sairExemplo: () => { if (confirm('Apagar os dados de exemplo e configurar com os seus?')) recomecar(); },
-  apagarTudo: () => { if (confirm('Apagar todos os clientes, rotas, vendas e gastos deste aparelho? Não dá para desfazer. Faça um backup antes.')) recomecar(); },
+  apagarTudo: () => { if (emTeste()) return acoes.recriarTeste(); if (confirm('Apagar todos os clientes, rotas, vendas e gastos dos dados reais? Não dá para desfazer. Faça uma cópia de segurança antes.')) recomecar(); },
   verDia: d => { irPara('rotas', d.id); render(true); },
   dia: d => { UI.dia = d.id; render(); },
   semana: d => { UI.semana = Calc.somaDias(UI.semana, +d.id); UI.dia = UI.semana === Calc.segunda(hoje()) ? hoje() : UI.semana; render(); },
@@ -153,7 +152,7 @@ const acoes = {
 
   /* Dados */
   backup: async () => {
-    if (!await baixar(`rotalucro-backup-${hoje()}.json`, JSON.stringify(db), 'application/json')) return;
+    if (!await baixar(`rotalucro-${emTeste() ? 'teste' : 'backup'}-${hoje()}.json`, JSON.stringify(db), 'application/json')) return;
     db.ultimoBackup = hoje(); salvar(); if (!folha.open) render();
     aviso('Backup criado. Guarde o arquivo fora do celular.');
   },
@@ -164,8 +163,9 @@ const acoes = {
       try {
         const d = JSON.parse(await i.files[0].text());
         if (!d?.cfg || !Array.isArray(d.clientes) || !Array.isArray(d.rotas)) throw new Error('formato');
-        if (db.configurado && !confirm('Substituir os dados deste aparelho pelos do backup?')) return;
-        desligarGPS(); db = completar(d); UI.sim = null; gravar('Backup restaurado.');
+        if (d.exemplo && !emTeste()) return aviso('Esta cópia é do banco de teste. Não dá para colocar nos dados reais.');
+        if (db.configurado && !confirm(emTeste() ? 'Substituir os dados de teste pelos desta cópia? Os dados reais não mudam.' : 'Substituir os dados reais pelos desta cópia?')) return;
+        desligarGPS(); db = completar(d); db.exemplo = emTeste(); UI.sim = null; gravar('Backup restaurado.');
         if (rotaAtiva()) ligarGPS();
       } catch (e) { aviso('Este arquivo não é um backup do RotaLucro.'); }
     };

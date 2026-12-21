@@ -18,7 +18,7 @@ function aviso(t) {
   clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('visivel'), 4000);
 }
 function abrir(titulo, html) {
-  corpo.innerHTML = `<div class="folha-topo"><h2 id="folha-titulo">${h(titulo)}</h2><button class="bt mini" data-acao="fechar">Fechar</button></div>${html}`;
+  corpo.innerHTML = `<div class="folha-topo"><h2 id="folha-titulo">${h(titulo)}${emTeste() ? ' <span class="etq atencao">Teste</span>' : ''}</h2><button class="bt mini" data-acao="fechar">Fechar</button></div>${html}`;
   if (!folha.open) folha.showModal();
   folha.scrollTop = 0; guardarVoltar();
 }
@@ -28,14 +28,14 @@ folha.addEventListener('click', e => { if (e.target === folha) fechar(); });
 
 function render(topo) {
   const pt = portao();
-  document.body.classList.toggle('no-portao', !!pt);
+  document.body.classList.toggle('no-portao', !!pt); document.body.classList.toggle('banco-teste', emTeste());
   if (pt) { $('#abas').hidden = $('#bt-ajustes').hidden = true; $('#titulo').textContent = 'RotaLucro'; $('#tela').innerHTML = telaPortao(pt); return; }
   const on = db.configurado;
   $('#abas').hidden = $('#bt-ajustes').hidden = !on;
   $('#abas').innerHTML = Object.entries(ABAS).map(([k, [n, i]]) => `<button data-acao="aba" data-id="${k}" ${UI.aba === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${n}</button>`).join('');
   $('#titulo').textContent = !on ? 'RotaLucro' : UI.aba === 'hoje' ? diaTxt(hoje(), { weekday: 'long', day: 'numeric', month: 'long' }) : ABAS[UI.aba][0];
   $('#tela').classList.toggle('troca', !!topo);
-  const ex = db.exemplo ? '<div class="veredito atencao linha"><span>Você está vendo dados fictícios.</span><button class="bt mini" data-acao="sairExemplo">Usar os meus</button></div>' : '';
+  const ex = faixaTeste();
   $('#tela').innerHTML = ex + (on ? { hoje: telaHoje, rotas: telaRotas, clientes: telaClientes, lucro: telaLucro, economizar: telaEconomizar }[UI.aba]() : telaInicio());
   document.querySelectorAll('[data-mapa-rota]').forEach(el => { const r = rota(el.dataset.mapaRota); if (r) mapaRota(el, r); });
   if (topo) { scrollTo(0, 0); $('#tela').focus({ preventScroll: true }); }
@@ -59,7 +59,7 @@ const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const telaInicio = () => `
   <section class="estrada"><h2 style="font-size:1.7rem">Saiba quanto sobra de cada dia na estrada</h2><div class="faixa-linha"></div>
   <p>Planeje as visitas, registre vendas e gastos e compare a comissão com o custo real de cada rota.</p></section>
-  <button class="bt cheio" data-acao="exemplo">Ver antes com dados de exemplo</button>
+  <button class="bt cheio" data-acao="trocarBanco" data-id="teste">Experimentar no banco de teste</button>
   <section class="cartao"><h2>Vamos configurar</h2><p class="leve">Leva um minuto. Tudo pode ser mudado depois em Ajustes.</p>
   ${form('inicio', '', `${camposLocal(null, 'De onde você sai todos os dias?')}
     <div class="duplo">${inp('kmL', 'Km por litro', '', { num: 1, ph: 'ex.: 11' })}${inp('preco', 'Preço do litro (R$)', '', { num: 1, ph: 'ex.: 5,99' })}</div>
@@ -457,6 +457,6 @@ function folhaAjustes() {
   abrir('Ajustes', `<p class="veredito">Cada km custa <b>${R(ck.total)}</b>: ${R(ck.combustivel)} de combustível e ${R(ck.manutencao)} de desgaste.</p>
   ${form('ajustes', '', `${camposLocal(c.base, 'Local de saída')}<h3>Veículo</h3>${inp('veiculo', 'Modelo', c.veiculo)}<div class="duplo">${inp('kmL', 'Km por litro', campo(c.kmL), NUM)}${inp('preco', 'Preço do litro (R$)', campo(c.preco), NUM)}${inp('odometro', 'Km do painel', campo(c.odometro), NUM)}${inp('custoFixoMes', 'Fixos por mês (R$)', campo(c.custoFixoMes), NUM)}</div><p class="leve">Fixos: some seguro, IPVA, licenciamento e desvalorização do ano e divida por 12.</p>
   <h3>Vendas</h3><div class="duplo">${inp('comissaoPct', 'Comissão (%)', campo(c.comissaoPct), NUM)}${inp('alimentacaoDia', 'Alimentação por dia (R$)', campo(c.alimentacaoDia), NUM)}${inp('maxVisitas', 'Máximo de visitas por dia', c.maxVisitas, NUM)}</div>${marcar('telaAcesa', 'Manter a tela acesa durante a rota', c.telaAcesa)}`, 'Salvar ajustes')}
-  <h3>Outros ajustes</h3><ul class="lista">${[['empresas', 'Empresas que represento', db.empresas.length ? db.empresas.map(e => e.nome).join(', ') : 'Nenhuma cadastrada'], ['metas', 'Metas', [c.metaVendasDia > 0 && pl(c.metaVendasDia, 'venda', 'vendas') + ' por dia', c.metaVendas > 0 && pl(c.metaVendas, 'venda', 'vendas') + ' no mês', c.metaMes > 0 && `sobra de ${R0(c.metaMes)}`].filter(Boolean).join(' · ') || 'Nenhuma definida'], ['regra', 'Quando recebo a comissão', regraTxt(c)], ['mei', 'MEI', c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês` : 'Desligado'], ['oficina', 'Manutenção do carro', 'Óleo, pneus, freios e revisões'], ['pedagios', 'Pedágios', `${db.pracas.length} na lista`], ['produtos', 'Meus produtos', `${db.produtos.length} na lista`], ['dados', 'Cópia de segurança e privacidade', 'Salvar, restaurar ou apagar'], ...(instalado() ? [] : [['comoInstalar', 'Instalar como aplicativo', 'Ícone na tela inicial, em tela cheia']])].map(([a, t, d]) => `<li><button class="item" data-acao="${a}"><span><strong>${t}</strong><small>${d}</small></span><span class="leve">Abrir</span></button></li>`).join('')}</ul>`);
+  <h3>Outros ajustes</h3><ul class="lista">${[['empresas', 'Empresas que represento', db.empresas.length ? db.empresas.map(e => e.nome).join(', ') : 'Nenhuma cadastrada'], ['metas', 'Metas', [c.metaVendasDia > 0 && pl(c.metaVendasDia, 'venda', 'vendas') + ' por dia', c.metaVendas > 0 && pl(c.metaVendas, 'venda', 'vendas') + ' no mês', c.metaMes > 0 && `sobra de ${R0(c.metaMes)}`].filter(Boolean).join(' · ') || 'Nenhuma definida'], ['regra', 'Quando recebo a comissão', regraTxt(c)], ['mei', 'MEI', c.mei.ativo ? `Guia de ${R(Calc.dasDoAno(c.mei, anoHoje()))} por mês` : 'Desligado'], ['oficina', 'Manutenção do carro', 'Óleo, pneus, freios e revisões'], ['pedagios', 'Pedágios', `${db.pracas.length} na lista`], ['produtos', 'Meus produtos', `${db.produtos.length} na lista`], ['bancos', 'Teste ou real', `Em uso: ${NOME_BANCO[banco].toLowerCase()}`], ['dados', 'Cópia de segurança e privacidade', 'Salvar, restaurar ou apagar'], ...(instalado() ? [] : [['comoInstalar', 'Instalar como aplicativo', 'Ícone na tela inicial, em tela cheia']])].map(([a, t, d]) => `<li><button class="item" data-acao="${a}"><span><strong>${t}</strong><small>${d}</small></span><span class="leve">Abrir</span></button></li>`).join('')}</ul>`);
   iniciarMapaLocal(corpo);
 }
