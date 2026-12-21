@@ -28,6 +28,8 @@ A publicação é feita pelo GitHub Pages: cada envio ao ramo `main` atualiza o 
 
 ## Uso no dia a dia
 
+**Cidades e locais do dia** (no Início e em Rotas): quantos locais e cidades já foram visitados, quantos faltam, e a situação de cada cidade. Conta a visita registrada no app, não só passar pela cidade.
+
 **Mês a mês** (no Início e no Lucro): lucro, metas batidas e km do mês ao lado do mês anterior. O app calcula sozinho; em "Colocar meus números" dá para digitar os valores de um mês que não foi lançado no app. As metas de cada mês ficam guardadas: mudar a meta não altera os meses passados.
 
 **Teste ou real** (no Início e em Ajustes): o app tem dois bancos separados no aparelho. "Dados reais" guarda as informações de verdade; "Banco de teste" vem com dados fictícios para experimentar. No teste, o cabeçalho fica amarelo. A cópia de segurança salva o banco em uso, e uma cópia de teste não entra nos dados reais.

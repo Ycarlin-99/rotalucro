@@ -141,9 +141,23 @@ function blocoAtivo(r) {
   return `<section class="estrada"><div><small>Em andamento desde ${horaTxt(r.inicio)}</small><h2>${h(r.nome)}</h2></div><div class="faixa-linha"></div><div class="vivo" id="vivo">${painelVivo(r)}</div></section>
   ${c ? `<section class="cartao"><div><small>${ch ? 'Você chegou' : 'Próxima parada'}</small><h2>${h(c.nome)}</h2><small>${h(c.endereco || c.cidade || 'Sem endereço')}</small></div>
     <button class="bt forte cheio" data-acao="visita" data-id="${c.id}">Registrar visita</button>${linksNavegar(c)}</section>` : r.paradas.length ? '<p class="veredito bom">Todas as paradas foram visitadas.</p>' : ''}
+  ${cartaoAndamento(r.data)}
   <button class="bt cheio" data-acao="indicarAqui">Novos clientes perto de mim</button>
   <div class="grupo"><button class="bt" data-acao="visita">Visita fora da rota</button><button class="bt" data-acao="encerrar" data-id="${r.id}">Encerrar dia</button></div>
   ${r.paradas.length ? `<section class="cartao"><h2>Paradas</h2>${listaParadas(r)}</section>` : ''}`;
+}
+/* Cidades e locais do dia: por onde já passou e quanto falta */
+function cartaoAndamento(dia) {
+  const x = Calc.andamentoDia(db, dia), rs = db.rotas.filter(r => r.data === dia);
+  if (!x.locais.total) return '';
+  const fim = dia < hoje() || (rs.length > 0 && rs.every(r => r.status === 'concluida')); // dia encerrado: o que sobrou não falta mais, ficou sem visita
+  const resto = (n, um, varios) => n ? (fim ? `${n} sem visita` : `${n === 1 ? 'Falta' : 'Faltam'} ${pl(n, um, varios)}`) : '';
+  const quadro = (rot, g, um, varios, ok) => `<div><span>${rot}</span><b>${g.feitos} de ${g.total}</b><small class="${g.faltam ? '' : 'mais'}">${resto(g.faltam, um, varios) || ok}</small></div>`;
+  const etq = g => g.feitos === g.total ? '<span class="etq bom">✓ Visitada</span>' : g.feitos ? `<span class="etq atencao">${resto(g.total - g.feitos, 'local', 'locais')}</span>` : `<span class="etq">${fim ? 'Não visitada' : 'Falta passar'}</span>`;
+  return `<section class="cartao andamento"><h2>${dia === hoje() ? 'Cidades e locais de hoje' : 'Cidades e locais do dia'}</h2>
+  <div class="kpis">${quadro('Locais visitados', x.locais, 'local', 'locais', 'Todos visitados')}${x.cidades.total ? quadro('Cidades visitadas', x.cidades, 'cidade', 'cidades', 'Passou por todas') : ''}</div>
+  <div class="progresso" role="img" aria-label="${x.locais.feitos} de ${x.locais.total} locais visitados"><i class="${x.locais.faltam ? '' : 'feita'}" style="width:${x.locais.feitos / x.locais.total * 100}%"></i></div>
+  <ul class="lista">${x.lista.map(g => `<li class="linha"><span><strong>${g.nome ? h(g.nome) : 'Sem cidade no cadastro'}</strong><br><small>${g.feitos} de ${pl(g.total, 'local', 'locais')}</small></span>${etq(g)}</li>`).join('')}</ul></section>`;
 }
 function linksNavegar(c) {
   const tel = fone(c.telefone), q = c.lat != null ? `${c.lat},${c.lng}` : encodeURIComponent([c.endereco, c.cidade].filter(Boolean).join(', '));
@@ -167,6 +181,7 @@ function telaRotas() {
   return `<div class="linha"><button class="bt mini" data-acao="semana" data-id="-7" aria-label="Semana anterior">‹</button><b>${diaTxt(dias[0], curta)} a ${diaTxt(dias[6], curta)}</b><button class="bt mini" data-acao="semana" data-id="7" aria-label="Próxima semana">›</button></div>
   <div class="semana">${dias.map(d => `<button data-acao="dia" data-id="${d}" aria-pressed="${d === UI.dia}" class="${d === hoje() ? 'hoje' : ''}" aria-label="${diaTxt(d, { weekday: 'long', day: 'numeric', month: 'long' })}">${diaTxt(d, { weekday: 'short' })}<b>${+d.slice(8)}</b><i class="${db.rotas.some(r => r.data === d) ? 'tem' : ''}"></i></button>`).join('')}</div>
   ${plan.length ? `<p class="leve">Falta rodar na semana: ${km(Calc.soma(plan, r => r.km))}, custo de ${R0(Calc.soma(tot, t => t.custo))} e sobra prevista de ${R0(Calc.soma(tot, t => t.liquido))}.</p>` : ''}
+  ${cartaoAndamento(UI.dia)}
   ${rs.map(cartaoRota).join('')}
   <div class="grupo"><button class="bt ${rs.length ? '' : 'forte'}" data-acao="novaRota">Nova rota: ${diaTxt(UI.dia)}</button>${dias[4] >= hoje() ? '<button class="bt" data-acao="sugerir">Sugerir a semana</button>' : ''}</div>
   ${rs.length ? '' : '<p class="leve">“Sugerir a semana” separa por dia os clientes que precisam de visita, juntando os que ficam na mesma direção.</p>'}`;

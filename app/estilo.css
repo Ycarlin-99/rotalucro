@@ -74,6 +74,10 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe
 .bt-link { border: 0; background: none; color: var(--tinta2); text-decoration: underline; padding: 10px; font: inherit; font-size: .9rem; cursor: pointer; }
 body.no-portao .abas { display: none; }
 
+/* Cidades e locais do dia */
+.andamento .kpis small { display: block; }
+.andamento .etq { flex: none; }
+
 /* Aviso de versão nova: dentro do cabeçalho, que não sai da tela ao rolar */
 .topo { flex-wrap: wrap; }
 .topo h1 { flex: 1 1 0; min-width: 0; }

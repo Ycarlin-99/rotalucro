@@ -159,6 +159,16 @@ const me3 = C.resumoMes({ ...dme, meses: { '2026-10': { lucro: -50, km: 0, batid
 t('mês: vale o digitado, inclusive zero e prejuízo', [me3.lucro, me3.km, me3.batidas, me3.total], [-50, 0, 2, 3]);
 t('mês: lucro digitado conta na meta de sobra', C.resumoMes({ ...dme, cfg: { ...dme.cfg, metaMes: 100 }, meses: { '2026-10': { lucro: 150 } } }, '2026-10', '2026-12-16').batidas, 1);
 
+// andamento do dia
+const dan = { clientes: [['a', 'Campinas'], ['b', 'campinas - SP'], ['c', 'Valinhos'], ['d', 'Vinhedo'], ['e', ''], ['f', 'Itu']].map(([id, cidade]) => ({ id, cidade })),
+  rotas: [{ data: '2026-12-16', paradas: [{ clienteId: 'a', feito: 5 }, { clienteId: 'b' }, { clienteId: 'c' }] }, { data: '2026-12-16', paradas: [{ clienteId: 'a' }, { clienteId: 'd' }, { clienteId: 'e', feito: 1 }] }, { data: '2026-12-17', paradas: [{ clienteId: 'f' }] }] };
+const an = C.andamentoDia(dan, '2026-12-16');
+t('dia: locais visitados e que faltam, sem repetir cliente', [an.locais.feitos, an.locais.total, an.locais.faltam], [2, 5, 3]);
+t('dia: cidades, juntando grafias e sem contar a vazia', [an.cidades.feitos, an.cidades.total, an.cidades.faltam], [1, 3, 2]);
+t('dia: situação por cidade, na ordem da rota', an.lista.map(g => [g.nome, g.feitos, g.total]), [['Campinas', 1, 2], ['Valinhos', 0, 1], ['Vinhedo', 0, 1], ['', 1, 1]]);
+t('dia: visita sem iniciar a rota conta', C.andamentoDia({ ...dan, clientes: dan.clientes.map(c => c.id === 'c' ? { ...c, ultimaVisita: '2026-12-16' } : c) }, '2026-12-16').cidades.faltam, 1);
+t('dia: sem rota', C.andamentoDia(dan, '2026-12-20').locais.total, 0);
+
 // GPS
 const p0 = { lat: -22, lng: -47, acc: 10, t: 0 };
 t('GPS: primeiro ponto', C.avaliarPonto(null, p0).tipo, 'primeiro');

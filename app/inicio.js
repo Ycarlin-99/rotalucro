@@ -46,7 +46,7 @@ function telaHoje() {
   const m = db.cfg.mei, guia = m.ativo && Calc.guiasPendentes(db, H)[0], fat = m.ativo && Calc.faturamentoMei(db, anoHoje(), H);
   const serv = db.cfg.odometro > 0 ? db.cfg.manutencoes.filter(x => x.ultimaKm > 0 && Calc.statusManutencao(x, db.cfg.odometro).estado !== 'ok').length : 0;
   const semKm = !db.cfg.odometro || !db.cfg.manutencoes.some(x => x.ultimaKm > 0);
-  return `${ativa ? blocoAtivo(ativa) : cartaoDia()}${cartaoInstalar()}${primeirosPassos()}
+  return `${ativa ? blocoAtivo(ativa) : cartaoDia() + cartaoAndamento(H)}${cartaoInstalar()}${primeirosPassos()}
   <section class="area"><h2>Registrar</h2><div class="rapidos">${[['venda', 'Venda'], ['visita', 'Visita'], ['gasto', 'Gasto'], ['abastecer', 'Abastecer']].map(([k, n]) => `<button data-acao="${k}">${icone(k)}${n}</button>`).join('')}</div></section>
   ${cartaoMetas()}
   ${cartaoMeses(mes)}

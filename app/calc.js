@@ -330,6 +330,22 @@ const Calc = (() => {
     return { conta, lista, uteis, dia: c.metaVendasDia > 0 && (data(hoje).getDay() % 6 || conta.hoje) ? meta('dia', 'Vendas hoje', conta.hoje, c.metaVendasDia, 'n') : null };
   }
 
+  /* ---------- Andamento do dia: cidades e locais das rotas daquela data, na ordem das paradas ----------
+     Local visitado = visita registrada. Cidade já passada = pelo menos um local dela visitado. */
+  const chaveCidade = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s*[-\/,]\s*[a-z]{2}$/, ''); // "Valinhos - SP" = "valinhos"
+  function andamentoDia(db, dia) {
+    const feitos = new Map(), porId = new Map(db.clientes.map(c => [c.id, c])), cidades = new Map();
+    for (const r of db.rotas) if (r.data === dia) for (const p of r.paradas) feitos.set(p.clienteId, !!p.feito || feitos.get(p.clienteId) || false);
+    for (const c of db.clientes) if (c.ultimaVisita === dia) feitos.set(c.id, true); // visita registrada sem iniciar a rota
+    for (const [id, feito] of feitos) {
+      const nome = (porId.get(id)?.cidade || '').trim(), k = chaveCidade(nome);
+      if (!cidades.has(k)) cidades.set(k, { nome: k ? nome : '', total: 0, feitos: 0 });
+      const g = cidades.get(k); g.total++; if (feito) g.feitos++;
+    }
+    const lista = [...cidades.values()], comNome = lista.filter(g => g.nome), locais = soma(lista, g => g.feitos), passou = comNome.filter(g => g.feitos).length;
+    return { lista, locais: { feitos: locais, total: feitos.size, faltam: feitos.size - locais }, cidades: { feitos: passou, total: comNome.length, faltam: comNome.length - passou } };
+  }
+
   /* ---------- Mês a mês: lucro, km e metas batidas. db.meses[mes] guarda o que foi digitado e as metas que valiam no mês ---------- */
   const metasEmUso = db => ({ vendas: db.cfg.metaVendas || 0, vendido: db.cfg.metaVendido || 0, sobra: db.cfg.metaMes || 0, empresas: Object.fromEntries((db.empresas || []).filter(e => e.meta > 0).map(e => [e.id, e.meta])) });
   function resumoMes(db, mes, hoje, soCalculo) {
@@ -359,5 +375,5 @@ const Calc = (() => {
     return { tipo: 'andou', km };
   }
 
-  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, metasDoMes, metasEmUso, resumoMes, regraDaVenda, porEmpresa };
+  return { soma, iso, data, somaDias, difDias, segunda, diasNoMes, haversine, matrizEstimada, FATOR_ESTRADA, VEL_ESTIMADA, kmDaOrdem, otimizarOrdem, kmExtraPorParada, posicaoNaRota, pedagiosNoCaminho, custoPorKm, consumoReal, statusManutencao, CAIXA, dasDoAno, limiteCheio, limiteMei, faturamentoMei, guiasPendentes, resultadoRota, resultadoPeriodo, centavos, lerPrazo, dataPrevista, montarParcelas, comissaoDe, situacao, listaParcelas, resumoComissoes, vendaMinima, ultimaVisita, ultimoContato, atraso, comissaoEsperada, previsaoCompra, agruparPorDia, dividirSemana, avaliarPonto, andamentoDia, metasDoMes, metasEmUso, resumoMes, regraDaVenda, porEmpresa };
 })();
