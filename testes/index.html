@@ -167,6 +167,11 @@ t('GPS: parado', C.avaliarPonto(p0, { ...p0, lat: -22.0001, t: 6e4 }).tipo, 'ign
 t('GPS: andou', C.avaliarPonto(p0, { ...p0, lat: -22.01, t: 6e4 }).tipo, 'andou');
 t('GPS: salto impossível', C.avaliarPonto(p0, { ...p0, lat: -23, t: 1e4 }).tipo, 'ignorar');
 t('GPS: trecho sem sinal', C.avaliarPonto(p0, { ...p0, lat: -22.1, t: 6e5 }).tipo, 'falha');
+Promise.all(['sw.js', 'versao.js', 'index.html'].map(u => fetch('../app/' + u, { cache: 'no-store' }).then(r => r.text()))).then(([sw, versao, pagina]) => {
+  // versão: o aviso de atualização depende dos dois números iguais, e o app só abre sem internet com todos os arquivos na lista
+  t('versão: sw.js e versao.js iguais', +/rotalucro-v(\d+)/.exec(sw)[1], +/VERSAO = (\d+)/.exec(versao)[1]);
+  t('versão: todos os scripts da página estão na lista do sw.js', [...pagina.matchAll(/src="([\w-]+\.js)"/g)].map(m => m[1]).filter(u => !sw.includes(`'${u}'`)), []);
 s.textContent += `\n${total - falhas} de ${total} passaram`;
 document.title = falhas ? `${falhas} FALHAS` : 'Testes OK';
+});
 </script></body></html>
